@@ -1,9 +1,10 @@
 {
-/* RetireMap India: client. All scoring with user weights happens here, from data/towns.json. */
+/* Where to Retire in India: client. All scoring with user weights happens here, from data/towns.json. */
 const REPO = 'https://github.com/sai-thulasiram/retire-india';
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const PILLARS = {
   air:        {label:'Clean air',          what:'Average AQI, days a year above 200 ("Poor" or worse) and the worst month, from CPCB daily bulletins over the latest 12 months.'},
+  safety:     {label:'Safety',             what:'Police-registered crime per lakh people in the town\'s district, NCRB 2023 and 2024: violent crime (murder, rape, kidnapping, robbery) and property crime (theft, burglary). Census 2011 population base.'},
   crowding:   {label:'Less crowded',       what:'Interim: city population from GeoNames (smaller scores higher). Will be replaced by satellite population density.'},
   healthcare: {label:'Healthcare nearby',  what:'Hospitals mapped in OpenStreetMap within 15 km and 30 km. Accreditation and speciality data come next.'},
   climate:    {label:'Comfortable climate',what:'Days a year at 38 °C or hotter, hot and humid days, and cold nights, from ten years of Open-Meteo (ERA5) history.'},
@@ -27,7 +28,7 @@ const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(
 
 let DATA, TOWNS = [], AVAIL = [];
 const S = {
-  weights: store.get('rm.weights', {air:2, crowding:2, healthcare:2, climate:2, cost:2}),
+  weights: Object.assign({air:2, safety:2, crowding:2, healthcare:2, climate:2, cost:2}, store.get('rm.weights', {})),
   q:'', maxAqi:220, size:0, regions:new Set(), compare: store.get('rm.compare', []), hot:null,
 };
 let map, mapReady = false, popup;
@@ -70,32 +71,44 @@ function renderList(){
 function announce(msg){ const sr=$('#sr'); sr.textContent=''; setTimeout(()=>sr.textContent=msg, 50); }
 
 /* ---------- map ---------- */
-const BLANK = {version:8, sources:{}, layers:[{id:'bg', type:'background', paint:{'background-color':'#eef2ff'}}]};
+const phone = () => matchMedia('(max-width:900px)').matches;
+// Never pass large camera padding: MapLibre keeps it and then skips tiles. Instead widen the bounds
+// so India lands in the part of the map not covered by the panel (desktop) or bottom sheet (phone).
+const INDIA = [68, 6.5, 97.5, 36.5];
+function viewBounds(){
+  let [w,s,e,n] = INDIA;
+  const el = $('#map'), W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight;
+  return [[w,s],[e,n]];
+}
+const camOffset = () => [0,0];
+const fitIndia = () => mapReady && map.fitBounds(viewBounds(), {padding:20, duration:400});
+const BLANK = {version:8, sources:{}, layers:[{id:'bg', type:'background', paint:{'background-color':'#10161d'}}]};
 function initMap(){
   if (!window.maplibregl){ $('#mapNote').hidden=false; $('#mapNote').textContent='The map library could not load. The ranked list still works.'; return; }
   let fellBack = false;
   const make = style => {
-    map = new maplibregl.Map({container:'map', style, bounds:[[68,6.5],[97.5,36.5]], fitBoundsOptions:{padding:20}, attributionControl:{compact:true}, cooperativeGestures: matchMedia('(max-width:900px)').matches});
+    map = new maplibregl.Map({container:'map', style, bounds:viewBounds(), fitBoundsOptions:{padding:20}, attributionControl:{compact:true}});
     map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'top-right');
     map.on('load', onLoad);
-    map.on('error', e => { if (!mapReady && !fellBack){ fellBack=true; map.remove(); showNote(); make(BLANK); } });
+    map.on('error', () => { if (mapReady || fellBack) return; fellBack = true; map.remove(); showNote(); make(BLANK); });
   };
   const showNote = () => { $('#mapNote').hidden=false; $('#mapNote').textContent='Base map tiles are unavailable here, so towns are drawn on a plain background. Zoom and click still work.'; };
-  make('https://tiles.openfreemap.org/styles/positron');
+  make('https://tiles.openfreemap.org/styles/dark');
   setTimeout(() => { if (!mapReady && !fellBack){ fellBack=true; try{map.remove()}catch{} showNote(); make(BLANK); } }, 6000);
   window.__blank = () => fellBack;
 }
 function onLoad(){
   mapReady = true;
+  map.resize(); map.fitBounds(viewBounds(), {padding:20, duration:0});
   // Draw no political boundaries: India's must follow Survey of India data, which these tiles do not.
   for (const l of map.getStyle().layers || []) if (/boundary|admin/i.test(l.id)) map.removeLayer(l.id);
   map.addSource('towns', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
   map.addLayer({id:'towns', type:'circle', source:'towns', paint:{
     'circle-radius':['interpolate',['linear'],['zoom'],4,['interpolate',['linear'],['get','rank'],0,9,1,4],8,12],
-    'circle-color':['interpolate',['linear'],['get','score'],0,'#f2a516',50,'#9fb0f5',100,'#1240e0'],
-    'circle-stroke-color':'#fff','circle-stroke-width':1.2, 'circle-opacity':.92}});
+    'circle-color':['interpolate',['linear'],['get','score'],0,'#f0a030',50,'#6b7f99',100,'#61c0bf'],
+    'circle-stroke-color':'#12161b','circle-stroke-width':1, 'circle-opacity':.95}});
   map.addLayer({id:'hot', type:'circle', source:'towns', filter:['==',['get','id'],''], paint:{
-    'circle-radius':14,'circle-color':'rgba(0,0,0,0)','circle-stroke-color':'#0b1020','circle-stroke-width':3}});
+    'circle-radius':13,'circle-color':'rgba(0,0,0,0)','circle-stroke-color':'#ffffff','circle-stroke-width':2.5}});
   popup = new maplibregl.Popup({closeButton:false, offset:12});
   map.on('mousemove','towns', e => { map.getCanvas().style.cursor='pointer'; const f=e.features[0].properties;
     popup.setLngLat(e.lngLat).setHTML(`<strong>${esc(f.name)}</strong><br>Score ${esc(f.score)} · AQI ${esc(f.aqi)}`).addTo(map); });
@@ -139,12 +152,12 @@ function townPage(id){
     <a class="back" href="#map">← Back to all towns</a>
     <div class="townhead">
       <div><h1>${esc(t.name)}</h1><p class="muted" style="margin:.3rem 0 0">${esc(t.state || 'State not confirmed')}${t.state ? ' · ' + esc(regionOf(t.state)) + ' India' : ''}</p></div>
-      <div class="big">${o ?? '–'}<small>overall, with your weights</small></div>
+      <div class="overall">${o ?? '–'}<small>overall, with your weights</small></div>
     </div>
     <div class="actions">
       <button class="btn ${inCmp?'':'primary'}" id="cmpBtn" type="button">${inCmp ? 'Remove from compare' : 'Add to compare'}</button>
-      <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#map" id="onMap">Show on map</a>
-      <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${REPO}/issues/new?title=${encodeURIComponent('Correction: ' + t.name)}">Report a correction</a>
+      <a class="btn" href="#map" id="onMap">Show on map</a>
+      <a class="btn" href="${REPO}/issues/new?title=${encodeURIComponent('Correction: ' + t.name)}">Report a correction</a>
     </div>
     <div class="grid2">
       <div class="card"><h2 style="margin-top:0">Scores</h2><div class="bars">${Object.entries(PILLARS).map(([p,m]) => {
@@ -169,15 +182,33 @@ function townPage(id){
         <tr><th>Coordinates</th><td class="n">${t.lat.toFixed(3)}, ${t.lon.toFixed(3)}</td></tr>
       </tbody></table><p class="muted" style="font-size:.85rem">Source: <a href="${esc(DATA.meta.sources.geo.url)}">GeoNames</a>. A stand-in for crowding until density data is added.</p></div>
     </div>
+    ${safetyBlock(t)}
     <h2>Healthcare, climate and cost</h2>
     ${missing.length ? `<div class="gap">Not loaded for this town yet: ${missing.map(p => esc(PILLARS[p].label.toLowerCase())).join(', ')}. We show a gap rather than an estimate. <a href="#method">How these will be measured</a>.</div>` : ''}
     <h2>Similar towns</h2>
-    <div class="chips">${similar(t).map(s => `<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href="#town-${esc(s.id)}">${esc(s.name)}</a>`).join('')}</div>`;
+    <div class="chips">${similar(t).map(s => `<a class="chip" href="#town-${esc(s.id)}">${esc(s.name)}</a>`).join('')}</div>`;
   $('#cmpBtn').onclick = () => { toggleCompare(t.id); townPage(id); };
-  $('#onMap').onclick = () => { setTimeout(() => { setHot(t.id); if (mapReady) map.flyTo({center:[t.lon,t.lat], zoom:7}); }, 50); };
+  $('#onMap').onclick = () => { setTimeout(() => { setHot(t.id); if (mapReady) map.flyTo({center:[t.lon,t.lat], zoom:7, offset:camOffset()}); }, 50); };
   drawAir(a.monthly);
-  document.title = `${t.name} · RetireMap India`;
+  document.title = `${t.name} · Where to Retire in India`;
 }
+function safetyBlock(t){
+  const z = t.pillars.safety;
+  if (!z) return `<h2>Safety</h2><div class="gap">This town could not be placed in an NCRB district yet.</div>`;
+  if (z.violent_rate == null) return `<h2>Safety <span class="tag">registered crime</span></h2><div class="gap">${esc(z.note)} (${esc(z.district)} district). We show a gap rather than borrow another district's rate.</div>`;
+  const nat = med('violent_rate'), natP = med('property_rate');
+  return `<h2>Safety <span class="tag">registered crime</span></h2>
+    <div class="grid2" style="margin-top:0"><div><table class="facts"><tbody>
+      <tr><th>District</th><td class="n">${esc(z.district)}</td></tr>
+      <tr><th>Violent crime per lakh a year<br><small class="muted">murder, rape, kidnapping, robbery</small></th><td class="n">${fmt(z.violent_rate)} <span class="tag">median town ${fmt(nat)}</span></td></tr>
+      <tr><th>Property crime per lakh a year<br><small class="muted">theft, burglary</small></th><td class="n">${fmt(z.property_rate)} <span class="tag">median town ${fmt(natP)}</span></td></tr>
+      <tr><th>Murders per lakh a year</th><td class="n">${fmt(z.murder_rate)}</td></tr>
+      <tr><th>Years</th><td class="n">${esc(z.years)} average</td></tr>
+    </tbody></table></div>
+    <div class="muted" style="font-size:.9rem"><p style="margin-top:0">These are cases <strong>registered</strong> by police across the whole district, not the town alone. Districts where people report readily and police register every complaint can look worse than places where crime goes unreported.</p>
+    <p>Rates use Census 2011 population, so fast-growing districts look worse than they are. Source: <a href="${esc(DATA.meta.sources.safety.url)}">NCRB Crime in India</a>.</p></div></div>`;
+}
+function med(k){ const v = TOWNS.map(t => t.pillars.safety && t.pillars.safety[k]).filter(x => x != null).sort((a,b)=>a-b); return v.length ? v[Math.floor(v.length/2)] : null; }
 function similar(t){
   const ps = AVAIL.filter(p => pscore(t,p)!=null);
   return TOWNS.filter(x => x.id!==t.id && ps.every(p => pscore(x,p)!=null))
@@ -209,13 +240,15 @@ function toggleCompare(id){
 }
 function comparePage(){
   const el = $('#view-compare'), ts = S.compare.map(id => TOWNS.find(t => t.id===id)).filter(Boolean);
-  if (!ts.length){ el.innerHTML = `<h1>Compare towns</h1><p class="lead">Add up to three towns from their pages to see them side by side.</p><a class="btn primary" style="display:inline-flex;align-items:center;text-decoration:none" href="#map">Find towns</a>`; return; }
+  if (!ts.length){ el.innerHTML = `<h1>Compare towns</h1><p class="lead">Add up to three towns from their pages to see them side by side.</p><a class="btn primary" href="#map">Find towns</a>`; return; }
   const rows = [
     ['Overall (your weights)', t => overall(t), 'max'],
     ...AVAIL.map(p => [PILLARS[p].label + ' score', t => pscore(t,p), 'max']),
     ['Average AQI', t => t.pillars.air.mean_aqi, 'min'],
     ['Days above AQI 200', t => t.pillars.air.bad_days, 'min'],
     ['Worst month AQI', t => t.pillars.air.worst_month_aqi, 'min'],
+    ['Violent crime per lakh (district)', t => t.pillars.safety && t.pillars.safety.violent_rate, 'min'],
+    ['Property crime per lakh (district)', t => t.pillars.safety && t.pillars.safety.property_rate, 'min'],
     ['Population', t => t.pillars.crowding.population, 'min', lakh],
   ];
   el.innerHTML = `<h1>Compare towns</h1><p class="lead">Best value in each row is highlighted. Scores use your current weights.</p>
@@ -239,7 +272,7 @@ function route(){
   for (const v of ['map','town','compare','method']) $('#view-'+v).hidden = v !== view;
   document.querySelectorAll('.nav a').forEach(a => a.dataset.view===view ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
   if (view === 'town') townPage(h.slice(5));
-  else document.title = 'RetireMap India';
+  else document.title = 'Where to Retire in India';
   if (view === 'compare') comparePage();
   if (view === 'method') methodPage();
   if (view === 'map' && mapReady) setTimeout(() => map.resize(), 0);
@@ -259,11 +292,12 @@ function bind(){
     e.target.setAttribute('aria-pressed', S.regions.has(r)); renderList(); announce($('#count').textContent); });
   $('#list').addEventListener('click', e => { const b=e.target.closest('.row'); if (b) location.hash='town-'+b.dataset.id; });
   $('#list').addEventListener('mouseover', e => { const b=e.target.closest('.row'); if (b && b.dataset.id!==S.hot) setHot(b.dataset.id); });
-  $('#showMap').onclick = () => { $('#view-map').classList.add('showmap'); if (mapReady){ map.resize(); map.fitBounds([[68,6.5],[97.5,36.5]], {padding:20, duration:0}); } };
-  $('#showList').onclick = () => $('#view-map').classList.remove('showmap');
-  const big = store.get('rm.big', false); document.documentElement.classList.toggle('lg', big); $('#textSize').setAttribute('aria-pressed', big);
-  $('#textSize').onclick = () => { const on = !document.documentElement.classList.contains('lg'); document.documentElement.classList.toggle('lg', on);
-    $('#textSize').setAttribute('aria-pressed', on); store.set('rm.big', on); mapReady && map.resize(); };
+  const sheet = full => { $('#panel').dataset.state = full ? 'full' : 'peek'; $('#sheetToggle').setAttribute('aria-expanded', full);
+    $('#sheetLabel').textContent = full ? 'Show more map' : 'Show the ranked list'; if (!full) $('#panel').scrollTop = 0; setTimeout(fitIndia, 50); };
+  $('#sheetToggle').onclick = () => sheet($('#panel').dataset.state !== 'full');
+  const hdr = () => document.documentElement.style.setProperty('--hdr', document.querySelector('.strip').offsetHeight + 'px');
+  hdr(); addEventListener('resize', hdr);
+  new ResizeObserver(() => mapReady && map.resize()).observe($('#map'));
   addEventListener('hashchange', route);
 }
 
@@ -273,6 +307,7 @@ async function start(){
     const r = await fetch('data/towns.json'); DATA = await r.json();
   } catch (e) { $('#count').textContent = 'Could not load town data. Please refresh.'; return; }
   TOWNS = DATA.towns;
+  document.querySelector('.panel .eyebrow').textContent = `${TOWNS.length} towns · measured data, updated ${DATA.meta.generated}`;
   AVAIL = Object.keys(PILLARS).filter(p => TOWNS.some(t => pscore(t,p) != null));
   S.compare = S.compare.filter(id => TOWNS.some(t => t.id===id));
   $('#cmpCount').textContent = S.compare.length;

@@ -7,7 +7,7 @@ from datetime import date
 
 import pandas as pd
 
-from . import air, climate, config, cost, healthcare, score, towns as towns_mod
+from . import air, climate, config, cost, healthcare, safety, score, towns as towns_mod
 
 
 def ingest() -> dict:
@@ -24,7 +24,7 @@ def compute(bulletins: pd.DataFrame, towns: pd.DataFrame) -> tuple[pd.DataFrame,
     a, air_meta = air.indicators(bulletins)
     df = towns.merge(a, left_on="cpcb_name", right_index=True, how="inner")  # v1 = towns with measured air
     df = df.set_index("id")
-    for mod in (climate, healthcare):
+    for mod in (safety, climate, healthcare):
         ind = mod.indicators(df.reset_index())
         if len(ind):
             df = df.join(ind, how="left")
@@ -95,8 +95,16 @@ def to_json(df: pd.DataFrame, air_meta: dict, review: list[dict]) -> dict:
                 "score": _clean(g("score_crowding")), "method": "interim",
                 "population": _clean(g("population")),
             },
-            "climate": None, "healthcare": None, "cost": None,
+            "safety": None, "climate": None, "healthcare": None, "cost": None,
         }
+        if _clean(g("district")) is not None:
+            pillars["safety"] = {
+                "note": _clean(g("safety_note")),
+                "score": _clean(g("score_safety")), "method": "registered",
+                "district": _clean(g("district")), "violent_rate": _clean(g("violent_rate")),
+                "property_rate": _clean(g("property_rate")), "murder_rate": _clean(g("murder_rate")),
+                "years": "2023-2024", "pop_base": "Census 2011",
+            }
         if _clean(g("hot_days")) is not None:
             pillars["climate"] = {
                 "score": _clean(g("score_climate")), "method": "modelled",

@@ -1,0 +1,18 @@
+{
+  // Static site served by Cloudflare Workers (static assets), same pattern as aerorisk.
+  // No server code yet: every page is a file in ./site. Add "main" later for an API (e.g. corrections inbox).
+  "name": "retire-india",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "single-page-application",
+    "html_handling": "auto-trailing-slash"
+  },
+  // Uncomment when the domain is decided and its zone is on Cloudflare:
+  // "routes": [
+  //   { "pattern": "example.in", "custom_domain": true },
+  //   { "pattern": "www.example.in", "custom_domain": true }
+  // ],
+  "workers_dev": true,
+  "observability": { "enabled": true }
+}

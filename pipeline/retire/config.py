@@ -42,6 +42,11 @@ SOURCES = {
         "url": "https://github.com/Vonter/india-cpcb-aqi",
         "licence": "ODbL 1.0",
     },
+    "safety": {
+        "name": "NCRB Crime in India, district tables 2023-2024 (via Esri India Living Atlas), Census 2011 population",
+        "url": "https://ncrb.gov.in/crime-in-india.html",
+        "licence": "Government of India data; compiled by github.com/hahaharshil/india-crime-atlas",
+    },
     "climate": {
         "name": "Open-Meteo historical weather API (ERA5 reanalysis)",
         "url": "https://open-meteo.com/",
@@ -71,6 +76,10 @@ INDICATORS = {
     "crowding": [
         ("log_population", -1, 1.0),
     ],
+    "safety": [
+        ("violent_rate", -1, 0.6),   # murder + rape + kidnapping + robbery per lakh, district
+        ("property_rate", -1, 0.4),  # theft + burglary per lakh, district
+    ],
     "climate": [
         ("hot_days", -1, 0.5),       # days/yr with max temp >= 38 C
         ("muggy_days", -1, 0.3),     # days/yr with mean RH >= 80% and max temp >= 30 C
@@ -85,4 +94,4 @@ INDICATORS = {
     ],
 }
 
-PILLARS = ["air", "crowding", "healthcare", "cost", "climate"]
+PILLARS = ["air", "safety", "crowding", "healthcare", "cost", "climate"]

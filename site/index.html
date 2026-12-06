@@ -3,30 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RetireMap India</title>
+<title>Where to Retire in India</title>
 <meta name="description" content="Compare Indian towns for retirement on measured air quality, crowding, healthcare, climate and cost. Set your own priorities and see every source.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="strip">
-  <a class="brand" href="#map" aria-label="RetireMap India, home">RetireMap <span>India</span></a>
+  <a class="brand" href="#map" aria-label="Where to Retire in India, home">WHERE TO RETIRE <span>· INDIA</span></a>
   <nav class="nav" aria-label="Main">
-    <a href="#map" data-view="map">Find a town</a>
+    <a href="#map" data-view="map">Map</a>
     <a href="#compare" data-view="compare">Compare <span id="cmpCount" class="pill">0</span></a>
-    <a href="#method" data-view="method">How we score</a>
-    <button id="textSize" class="ghost" type="button" aria-pressed="false" title="Larger text">A<span aria-hidden="true">+</span></button>
+    <a href="#method" data-view="method">Method</a>
   </nav>
 </header>
 
 <main>
-  <!-- FIND: filters + ranked list + map -->
+  <!-- FIND: map first, list in a floating panel (desktop) or bottom sheet (phone) -->
   <section id="view-map" class="view finder" aria-labelledby="findTitle">
-    <aside class="panel">
+    <div class="mapwrap" id="mapwrap">
+      <div id="map" role="region" aria-label="Map of ranked towns"></div>
+      <div class="legend" aria-hidden="true"><span>Lower</span><i></i><span>Higher score</span></div>
+      <p id="mapNote" class="mapnote" hidden></p>
+    </div>
+
+    <aside class="panel" id="panel" data-state="peek">
+      <button class="handle" id="sheetToggle" type="button" aria-controls="panel" aria-expanded="false">
+        <span class="grip" aria-hidden="true"></span><span id="sheetLabel">Show the ranked list</span>
+      </button>
+      <p class="eyebrow">228 towns · measured data</p>
       <h1 id="findTitle">Where could you retire well?</h1>
-      <p class="lead">Ranked on measured air quality and town size. More data is coming; gaps are never filled with guesses.</p>
+      <p class="lead">Ranked on measured air quality, registered crime and town size. More data is coming; gaps are never filled with guesses.</p>
 
       <div class="search">
         <label for="q">Search a town or state</label>
@@ -60,19 +69,9 @@
         </fieldset>
       </details>
 
-      <div class="listhead">
-        <p id="count" role="status" aria-live="polite"></p>
-        <button id="showMap" class="btn mobile-only" type="button">Show on map</button>
-      </div>
+      <p id="count" class="count" role="status" aria-live="polite"></p>
       <ol id="list" class="list"></ol>
     </aside>
-
-    <div class="mapwrap" id="mapwrap">
-      <div id="map" role="region" aria-label="Map of ranked towns"></div>
-      <div class="legend" aria-hidden="true"><span>Lower score</span><i></i><span>Higher score</span></div>
-      <p id="mapNote" class="mapnote" hidden></p>
-      <button id="showList" class="btn mobile-only floating" type="button">Back to list</button>
-    </div>
   </section>
 
   <!-- TOWN -->
@@ -93,6 +92,8 @@
       <h2>Known limits</h2>
       <ul>
         <li>Most towns have one government air monitor, so a town average can miss a polluted or clean neighbourhood.</li>
+        <li>Crime figures are cases registered by police in the town's district, not the town alone. Places where people report readily and police register every complaint can look worse than places where crime goes unreported.</li>
+        <li>Crime rates use Census 2011 district population, the latest district census, so fast-growing districts look worse than they are. Districts formed after 2011 show no rate yet.</li>
         <li>Town size uses city population from GeoNames. It stands in for crowding until satellite population-density data is added.</li>
         <li>Coordinates mark the town centre. The map deliberately draws no borders.</li>
         <li>Towns whose name could not be matched with confidence wait for a human check rather than appear in the wrong place.</li>

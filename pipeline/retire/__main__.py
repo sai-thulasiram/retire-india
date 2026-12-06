@@ -1,6 +1,7 @@
 """CLI: python -m retire <command>
 
   fetch-air          download the latest CPCB bulletin archive
+  prepare-safety DIR  map towns to districts and extract NCRB district crime (DIR = india-crime-atlas checkout)
   fetch-climate      Open-Meteo climate history for every scored town (slow, cached)
   fetch-healthcare   OpenStreetMap hospitals within 30 km of every town (slow, cached)
   build              resolve towns, score, validate, write site/data/towns.json
@@ -14,7 +15,7 @@ import sys
 import pandas as pd
 import requests
 
-from . import build, climate, config, healthcare
+from . import build, climate, config, healthcare, safety
 
 
 def fetch_air() -> None:
@@ -34,6 +35,10 @@ def main(argv: list[str]) -> None:
     cmd = argv[0] if argv else "build"
     if cmd == "fetch-air":
         fetch_air()
+    elif cmd == "prepare-safety":
+        ing = build.ingest()
+        towns, _ = build.resolve(ing["cpcb_names"])
+        safety.prepare(argv[1], towns)
     elif cmd == "fetch-climate":
         climate.fetch_all(scored_towns())
     elif cmd == "fetch-healthcare":
