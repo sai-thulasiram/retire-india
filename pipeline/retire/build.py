@@ -7,7 +7,7 @@ from datetime import date
 
 import pandas as pd
 
-from . import air, climate, config, cost, healthcare, safety, score, towns as towns_mod
+from . import air, airports, climate, config, cost, healthcare, safety, score, towns as towns_mod
 
 
 def ingest() -> dict:
@@ -24,7 +24,7 @@ def compute(bulletins: pd.DataFrame, towns: pd.DataFrame) -> tuple[pd.DataFrame,
     a, air_meta = air.indicators(bulletins)
     df = towns.merge(a, left_on="cpcb_name", right_index=True, how="inner")  # v1 = towns with measured air
     df = df.set_index("id")
-    for mod in (safety, climate, healthcare):
+    for mod in (safety, airports, climate, healthcare):
         ind = mod.indicators(df.reset_index())
         if len(ind):
             df = df.join(ind, how="left")
@@ -95,7 +95,7 @@ def to_json(df: pd.DataFrame, air_meta: dict, review: list[dict]) -> dict:
                 "score": _clean(g("score_crowding")), "method": "interim",
                 "population": _clean(g("population")),
             },
-            "safety": None, "climate": None, "healthcare": None, "cost": None,
+            "safety": None, "healthcare": None, "airport": None, "climate": None, "cost": None,
         }
         if _clean(g("district")) is not None:
             pillars["safety"] = {
@@ -116,7 +116,15 @@ def to_json(df: pd.DataFrame, air_meta: dict, review: list[dict]) -> dict:
             pillars["healthcare"] = {
                 "score": _clean(g("score_healthcare")), "method": "mapped",
                 "hospitals_15km": _clean(g("hospitals_15km")), "hospitals_30km": _clean(g("hospitals_30km")),
-                "nearest_km": _clean(g("nearest_km")), "nearby": _list(g("nearby")),
+                "nearest_km": _clean(g("hospital_nearest_km")), "emergency_15km": _clean(g("emergency_15km")),
+                "nearby": _list(g("nearby")), "as_of": _clean(g("health_as_of")),
+            }
+        if _clean(g("airport_km")) is not None:
+            pillars["airport"] = {
+                "score": _clean(g("score_airport")), "method": "straight-line",
+                "km": _clean(g("airport_km")), "name": _clean(g("airport_name")), "iata": _clean(g("airport_iata")),
+                "major_km": _clean(g("major_airport_km")), "major_name": _clean(g("major_airport_name")),
+                "major_iata": _clean(g("major_airport_iata")),
             }
         if _clean(g("budget_mid")) is not None:
             pillars["cost"] = {

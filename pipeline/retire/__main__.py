@@ -2,6 +2,7 @@
 
   fetch-air          download the latest CPCB bulletin archive
   prepare-safety DIR  map towns to districts and extract NCRB district crime (DIR = india-crime-atlas checkout)
+  fetch-airports     refresh the OurAirports list of Indian airports with scheduled flights
   fetch-climate      Open-Meteo climate history for every scored town (slow, cached)
   fetch-healthcare   OpenStreetMap hospitals within 30 km of every town (slow, cached)
   build              resolve towns, score, validate, write site/data/towns.json
@@ -15,7 +16,7 @@ import sys
 import pandas as pd
 import requests
 
-from . import build, climate, config, healthcare, safety
+from . import airports, build, climate, config, healthcare, safety
 
 
 def fetch_air() -> None:
@@ -39,6 +40,8 @@ def main(argv: list[str]) -> None:
         ing = build.ingest()
         towns, _ = build.resolve(ing["cpcb_names"])
         safety.prepare(argv[1], towns)
+    elif cmd == "fetch-airports":
+        airports.fetch()
     elif cmd == "fetch-climate":
         climate.fetch_all(scored_towns())
     elif cmd == "fetch-healthcare":

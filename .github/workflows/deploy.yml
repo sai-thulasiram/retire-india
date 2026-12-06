@@ -5,7 +5,13 @@ on:
     branches: [main]
   schedule:
     - cron: "31 1 * * 1"   # Mondays 07:01 India time: refresh AQI data, rebuild, deploy
+    - cron: "41 20 1 * *"  # 1st of each month 02:11 India time: also re-collect OpenStreetMap hospitals
   workflow_dispatch:
+    inputs:
+      collect_healthcare:
+        description: "Re-collect hospitals from OpenStreetMap (about 20-30 minutes)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write          # the scheduled run commits refreshed site/data/towns.json
@@ -17,11 +23,12 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 75
     defaults: { run: { working-directory: pipeline } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
 
       - run: pip install -r requirements.txt
@@ -33,6 +40,15 @@ jobs:
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[collect]')
         run: |
           python -m retire fetch-air && python -m retire graph || echo "refresh failed; keeping previous data"
+
+      # Monthly schedule, or a manual run with "collect_healthcare" ticked. Results land in
+      # data/derived/healthcare.json, which is committed so later deploys keep them.
+      - name: Collect hospitals (OpenStreetMap)
+        id: health
+        if: github.event.schedule == '41 20 1 * *' || inputs.collect_healthcare
+        run: |
+          python -m retire fetch-airports || echo "airport refresh failed; keeping previous list"
+          python -m retire fetch-healthcare && python -m retire build || echo "hospital collection failed; keeping previous data"
 
       - name: Test
         run: python -m pytest -q
@@ -49,13 +65,14 @@ jobs:
           [ -n "$tags" ] && sed -i "s#</head>#$tags</head>#" index.html || true
 
       - name: Save refreshed data
-        if: steps.collect.outcome == 'success'
+        if: steps.collect.outcome == 'success' || steps.health.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ../site/data/towns.json data/processed/review_queue.csv
+          git add ../site/data/towns.json data/processed/review_queue.csv data/manual/airports_in.csv
+          [ -f data/derived/healthcare.json ] && git add data/derived/healthcare.json
           if git diff --cached --quiet; then echo "No data changes"; exit 0; fi
-          git commit -m "Update town data $(date -u +%F)"
+          git commit -m "Update town data $(date -u +%F) [skip ci]"
           git pull --rebase -q origin main && git push -q origin HEAD:main || echo "Could not push data (non-fatal)"
 
       - name: Deploy to Cloudflare

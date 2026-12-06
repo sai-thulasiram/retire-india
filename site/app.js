@@ -6,7 +6,8 @@ const PILLARS = {
   air:        {label:'Clean air',          what:'Average AQI, days a year above 200 ("Poor" or worse) and the worst month, from CPCB daily bulletins over the latest 12 months.'},
   safety:     {label:'Safety',             what:'Police-registered crime per lakh people in the town\'s district, NCRB 2023 and 2024: violent crime (murder, rape, kidnapping, robbery) and property crime (theft, burglary). Census 2011 population base.'},
   crowding:   {label:'Less crowded',       what:'Interim: city population from GeoNames (smaller scores higher). Will be replaced by satellite population density.'},
-  healthcare: {label:'Healthcare nearby',  what:'Hospitals mapped in OpenStreetMap within 15 km and 30 km. Accreditation and speciality data come next.'},
+  healthcare: {label:'Healthcare nearby',  what:'Hospitals mapped in OpenStreetMap within 15 km and 30 km of the town centre, and the distance to the nearest one. OpenStreetMap coverage varies by town; accreditation (NABH) and PM-JAY lists come next.'},
+  airport:    {label:'Airport nearby',     what:'Straight-line distance to the nearest airport with scheduled flights, and to the nearest major hub airport, from OurAirports. Road distance is longer, especially in hills.'},
   climate:    {label:'Comfortable climate',what:'Days a year at 38 °C or hotter, hot and humid days, and cold nights, from ten years of Open-Meteo (ERA5) history.'},
   cost:       {label:'Lower cost',         what:'Monthly budget range for a retired couple: rent, food, utilities, help, transport, health insurance. Each figure carries its source and date.'},
 };
@@ -28,8 +29,8 @@ const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(
 
 let DATA, TOWNS = [], AVAIL = [];
 const S = {
-  weights: Object.assign({air:2, safety:2, crowding:2, healthcare:2, climate:2, cost:2}, store.get('rm.weights', {})),
-  q:'', maxAqi:220, size:0, regions:new Set(), compare: store.get('rm.compare', []), hot:null,
+  weights: Object.assign({air:2, safety:2, healthcare:2, airport:2, crowding:2, climate:2, cost:2}, store.get('rm.weights', {})),
+  q:'', maxAqi:220, size:0, maxAir:0, regions:new Set(), compare: store.get('rm.compare', []), hot:null,
 };
 let map, mapReady = false, popup;
 
@@ -46,6 +47,7 @@ function filtered(){
     (!q || t.name.toLowerCase().includes(q) || (t.state||'').toLowerCase().includes(q)) &&
     (S.maxAqi >= 220 || t.pillars.air.mean_aqi <= S.maxAqi) &&
     (!S.size || (t.pillars.crowding.population||0) < S.size) &&
+    (!S.maxAir || (t.pillars.airport && t.pillars.airport.km <= S.maxAir)) &&
     (!S.regions.size || S.regions.has(regionOf(t.state)))
   ).map(t => ({t, o: overall(t)})).sort((a,b) => (b.o??-1) - (a.o??-1) || a.t.name.localeCompare(b.t.name));
 }
@@ -63,7 +65,7 @@ function renderList(){
   $('#count').textContent = `${rows.length} of ${TOWNS.length} towns match`;
   $('#list').innerHTML = rows.map(({t,o},i) => `<li><button class="row" data-id="${esc(t.id)}" type="button">
       <span class="rank">${i+1}</span>
-      <span><strong>${esc(t.name)}</strong><small>${esc(t.state||'State not confirmed')} · AQI ${fmt(t.pillars.air.mean_aqi)} · ${lakh(t.pillars.crowding.population)} people</small></span>
+      <span><strong>${esc(t.name)}</strong><small>${esc(t.state||'State not confirmed')} · AQI ${fmt(t.pillars.air.mean_aqi)}${t.pillars.airport ? ' · airport ' + fmt(t.pillars.airport.km) + ' km' : ''}</small></span>
       <span class="score" aria-label="Score ${o ?? 'not available'}">${o ?? '–'}</span></button></li>`).join('')
     || '<li class="muted" style="padding:1rem 0">No town meets every must-have. Try relaxing the AQI limit or the town size.</li>';
   updateMap(rows);
@@ -85,16 +87,22 @@ const fitIndia = () => mapReady && map.fitBounds(viewBounds(), {padding:20, dura
 const BLANK = {version:8, sources:{}, layers:[{id:'bg', type:'background', paint:{'background-color':'#10161d'}}]};
 function initMap(){
   if (!window.maplibregl){ $('#mapNote').hidden=false; $('#mapNote').textContent='The map library could not load. The ranked list still works.'; return; }
-  let fellBack = false;
+  // Towns are drawn as soon as the style is in ('style.load'), not after base tiles ('load'):
+  // India-wide vector tiles are 0.5-1.4 MB each and can take 10-20 s on slow connections.
+  // Fall back to a plain background only if the style itself cannot be fetched.
+  let fellBack = false, styled = false;
+  const note = msg => { $('#mapNote').hidden = !msg; $('#mapNote').textContent = msg || ''; };
   const make = style => {
     map = new maplibregl.Map({container:'map', style, bounds:viewBounds(), fitBoundsOptions:{padding:20}, attributionControl:{compact:true}});
     map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'top-right');
-    map.on('load', onLoad);
-    map.on('error', () => { if (mapReady || fellBack) return; fellBack = true; map.remove(); showNote(); make(BLANK); });
+    map.once('style.load', () => { styled = true; onLoad(); });
+    map.once('idle', () => { if (!fellBack) note(''); });
+    map.on('error', () => { if (styled || fellBack) return; fellBack = true; map.remove(); fallback(); });
   };
-  const showNote = () => { $('#mapNote').hidden=false; $('#mapNote').textContent='Base map tiles are unavailable here, so towns are drawn on a plain background. Zoom and click still work.'; };
+  const fallback = () => { note('Base map unavailable, so towns are drawn on a plain background. Zoom and click still work.'); make(BLANK); };
   make('https://tiles.openfreemap.org/styles/dark');
-  setTimeout(() => { if (!mapReady && !fellBack){ fellBack=true; try{map.remove()}catch{} showNote(); make(BLANK); } }, 6000);
+  setTimeout(() => { if (!styled && !fellBack){ fellBack = true; try{ map.remove() }catch{} fallback(); } }, 12000);
+  setTimeout(() => { if (styled && !fellBack && !map.loaded()) note('Loading the base map…'); }, 2500);
   window.__blank = () => fellBack;
 }
 function onLoad(){
@@ -183,8 +191,9 @@ function townPage(id){
       </tbody></table><p class="muted" style="font-size:.85rem">Source: <a href="${esc(DATA.meta.sources.geo.url)}">GeoNames</a>. A stand-in for crowding until density data is added.</p></div>
     </div>
     ${safetyBlock(t)}
-    <h2>Healthcare, climate and cost</h2>
-    ${missing.length ? `<div class="gap">Not loaded for this town yet: ${missing.map(p => esc(PILLARS[p].label.toLowerCase())).join(', ')}. We show a gap rather than an estimate. <a href="#method">How these will be measured</a>.</div>` : ''}
+    <div class="grid2">${healthBlock(t)}${airportBlock(t)}</div>
+    <h2>Climate and cost</h2>
+    ${['climate','cost'].some(p => !t.pillars[p]) ? `<div class="gap">Not loaded yet: ${['climate','cost'].filter(p => !t.pillars[p]).map(p => esc(PILLARS[p].label.toLowerCase())).join(' and ')}. We show a gap rather than an estimate. <a href="#method">How these will be measured</a>.</div>` : ''}
     <h2>Similar towns</h2>
     <div class="chips">${similar(t).map(s => `<a class="chip" href="#town-${esc(s.id)}">${esc(s.name)}</a>`).join('')}</div>`;
   $('#cmpBtn').onclick = () => { toggleCompare(t.id); townPage(id); };
@@ -207,6 +216,26 @@ function safetyBlock(t){
     </tbody></table></div>
     <div class="muted" style="font-size:.9rem"><p style="margin-top:0">These are cases <strong>registered</strong> by police across the whole district, not the town alone. Districts where people report readily and police register every complaint can look worse than places where crime goes unreported.</p>
     <p>Rates use Census 2011 population, so fast-growing districts look worse than they are. Source: <a href="${esc(DATA.meta.sources.safety.url)}">NCRB Crime in India</a>.</p></div></div>`;
+}
+function healthBlock(t){
+  const h = t.pillars.healthcare;
+  if (!h) return `<div><h2>Healthcare</h2><div class="gap">Hospital data for this town is being collected from OpenStreetMap. Until then this town is ranked without it.</div></div>`;
+  return `<div><h2>Healthcare <span class="tag">mapped hospitals</span></h2><table class="facts"><tbody>
+      <tr><th>Hospitals within 15 km</th><td class="n">${fmt(h.hospitals_15km)}</td></tr>
+      <tr><th>Hospitals within 30 km</th><td class="n">${fmt(h.hospitals_30km)}</td></tr>
+      <tr><th>Nearest hospital</th><td class="n">${h.nearest_km == null ? '–' : fmt(h.nearest_km) + ' km'}</td></tr>
+    </tbody></table>
+    ${h.nearby && h.nearby.length ? `<p class="note" style="margin:.6rem 0 .2rem">Nearest named hospitals</p><ul class="note" style="margin:0;padding-left:1.1rem">${h.nearby.slice(0,6).map(x => `<li>${esc(x.name)} · ${fmt(x.km)} km</li>`).join('')}</ul>` : ''}
+    <p class="note">Hospitals mapped in <a href="https://www.openstreetmap.org/">OpenStreetMap</a>${h.as_of ? ', collected ' + esc(h.as_of) : ''}. Coverage varies by town; this counts facilities, not quality.</p></div>`;
+}
+function airportBlock(t){
+  const a = t.pillars.airport;
+  if (!a) return '';
+  return `<div><h2>Airport <span class="tag">straight-line</span></h2><table class="facts"><tbody>
+      <tr><th>Nearest airport with flights</th><td class="n">${fmt(a.km)} km<br><small class="muted">${esc(a.name)} (${esc(a.iata)})</small></td></tr>
+      <tr><th>Nearest major airport</th><td class="n">${a.major_km == null ? '–' : fmt(a.major_km) + ' km'}<br><small class="muted">${esc(a.major_name || '')}${a.major_iata ? ' (' + esc(a.major_iata) + ')' : ''}</small></td></tr>
+    </tbody></table>
+    <p class="note">Distances are in a straight line from the town centre; by road they are longer. Source: <a href="https://ourairports.com/countries/IN/">OurAirports</a>, airports with scheduled flights.</p></div>`;
 }
 function med(k){ const v = TOWNS.map(t => t.pillars.safety && t.pillars.safety[k]).filter(x => x != null).sort((a,b)=>a-b); return v.length ? v[Math.floor(v.length/2)] : null; }
 function similar(t){
@@ -249,6 +278,9 @@ function comparePage(){
     ['Worst month AQI', t => t.pillars.air.worst_month_aqi, 'min'],
     ['Violent crime per lakh (district)', t => t.pillars.safety && t.pillars.safety.violent_rate, 'min'],
     ['Property crime per lakh (district)', t => t.pillars.safety && t.pillars.safety.property_rate, 'min'],
+    ['Nearest airport (km)', t => t.pillars.airport && t.pillars.airport.km, 'min'],
+    ['Nearest major airport (km)', t => t.pillars.airport && t.pillars.airport.major_km, 'min'],
+    ['Hospitals within 15 km', t => t.pillars.healthcare && t.pillars.healthcare.hospitals_15km, 'max'],
     ['Population', t => t.pillars.crowding.population, 'min', lakh],
   ];
   el.innerHTML = `<h1>Compare towns</h1><p class="lead">Best value in each row is highlighted. Scores use your current weights.</p>
@@ -287,6 +319,7 @@ function bind(){
   $('#q').addEventListener('input', e => { S.q=e.target.value; renderList(); });
   $('#maxAqi').addEventListener('input', e => { S.maxAqi=+e.target.value; $('#maxAqiOut').textContent = S.maxAqi>=220?'any':S.maxAqi; renderList(); });
   $('#size').addEventListener('change', e => { S.size=+e.target.value; renderList(); announce($('#count').textContent); });
+  $('#maxAir').addEventListener('change', e => { S.maxAir=+e.target.value; renderList(); announce($('#count').textContent); });
   $('#regions').innerHTML = Object.keys(REGION).map(r => `<button class="chip" type="button" aria-pressed="false" data-r="${r}">${r}</button>`).join('');
   $('#regions').addEventListener('click', e => { const r=e.target.dataset.r; if(!r) return; S.regions.has(r)?S.regions.delete(r):S.regions.add(r);
     e.target.setAttribute('aria-pressed', S.regions.has(r)); renderList(); announce($('#count').textContent); });

@@ -13,6 +13,7 @@
 <meta name="theme-color" content="#3ea3a6">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312161b'/%3E%3Ccircle cx='16' cy='14' r='6' fill='none' stroke='%2361c0bf' stroke-width='3'/%3E%3Cpath d='M16 20v7' stroke='%2361c0bf' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="styles.css">
@@ -42,7 +43,7 @@
       </button>
       <p class="eyebrow">228 towns · measured data</p>
       <h1 id="findTitle">Where could you retire well?</h1>
-      <p class="lead">Ranked on measured air quality, registered crime and town size. More data is coming; gaps are never filled with guesses.</p>
+      <p class="lead">Ranked on measured air quality, registered crime, airport distance and town size. More data is coming; gaps are never filled with guesses.</p>
 
       <div class="search">
         <label for="q">Search a town or state</label>
@@ -68,6 +69,15 @@
             <option value="1000000">Under 10 lakh people</option>
             <option value="500000">Under 5 lakh people</option>
             <option value="200000">Under 2 lakh people</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="maxAir">Airport with flights within</label>
+          <select id="maxAir">
+            <option value="0">Any distance</option>
+            <option value="50">50 km</option>
+            <option value="100">100 km</option>
+            <option value="150">150 km</option>
           </select>
         </div>
         <fieldset class="field">
@@ -101,6 +111,8 @@
         <li>Most towns have one government air monitor, so a town average can miss a polluted or clean neighbourhood.</li>
         <li>Crime figures are cases registered by police in the town's district, not the town alone. Places where people report readily and police register every complaint can look worse than places where crime goes unreported.</li>
         <li>Crime rates use Census 2011 district population, the latest district census, so fast-growing districts look worse than they are. Districts formed after 2011 show no rate yet.</li>
+        <li>Airport and hospital distances are straight lines from the town centre; road distances are longer, especially in hills.</li>
+        <li>Hospital counts come from OpenStreetMap, which is more complete in big cities than in small towns. They count facilities, not quality.</li>
         <li>Town size uses city population from GeoNames. It stands in for crowding until satellite population-density data is added.</li>
         <li>Coordinates mark the town centre. The map deliberately draws no borders.</li>
         <li>Towns whose name could not be matched with confidence wait for a human check rather than appear in the wrong place.</li>

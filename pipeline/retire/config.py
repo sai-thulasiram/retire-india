@@ -47,6 +47,11 @@ SOURCES = {
         "url": "https://ncrb.gov.in/crime-in-india.html",
         "licence": "Government of India data; compiled by github.com/hahaharshil/india-crime-atlas",
     },
+    "airport": {
+        "name": "OurAirports: Indian airports with scheduled flights",
+        "url": "https://ourairports.com/countries/IN/",
+        "licence": "Public domain",
+    },
     "climate": {
         "name": "Open-Meteo historical weather API (ERA5 reanalysis)",
         "url": "https://open-meteo.com/",
@@ -86,12 +91,17 @@ INDICATORS = {
         ("cold_nights", -1, 0.2),    # nights/yr with min temp <= 8 C
     ],
     "healthcare": [
-        ("hospitals_15km", +1, 0.6),
-        ("hospitals_30km", +1, 0.4),
+        ("hospitals_15km", +1, 0.4),
+        ("hospitals_30km", +1, 0.3),
+        ("hospital_nearest_km", -1, 0.3),
+    ],
+    "airport": [
+        ("airport_km", -1, 0.7),        # nearest airport with scheduled flights, straight line
+        ("major_airport_km", -1, 0.3),  # nearest large (hub) airport
     ],
     "cost": [
         ("budget_mid", -1, 1.0),
     ],
 }
 
-PILLARS = ["air", "safety", "crowding", "healthcare", "cost", "climate"]
+PILLARS = ["air", "safety", "healthcare", "airport", "crowding", "cost", "climate"]
