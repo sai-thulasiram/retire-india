@@ -1,0 +1,70 @@
+name: collect-data
+
+# Slow downloads that must never block a deploy: climate (Open-Meteo, resumable and paced under
+# the free limits, so the first fill takes two nights) and hospitals (OpenStreetMap, one request
+# for all of India). Results are committed under pipeline/data/derived/, then a deploy is started.
+
+on:
+  schedule:
+    - cron: "1 21 * * *"   # nightly 02:31 India time; climate is a no-op once every town is done
+  workflow_dispatch:
+    inputs:
+      climate:
+        description: "Fetch climate for towns that are still missing"
+        type: boolean
+        default: true
+      healthcare:
+        description: "Re-collect all hospitals from OpenStreetMap (a few minutes)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write   # commit derived data
+  actions: write    # start the deploy workflow
+
+concurrency:
+  group: collect-data
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    defaults: { run: { working-directory: pipeline } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+
+      - name: Hospitals (OpenStreetMap, all India in one request)
+        if: (github.event_name == 'workflow_dispatch' && inputs.healthcare) || github.event_name == 'schedule'
+        timeout-minutes: 25
+        continue-on-error: true
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%d)" != "01" ] && [ -f data/derived/healthcare.json ]; then
+            echo "Hospitals are refreshed on the 1st of each month; skipping"; exit 0
+          fi
+          python -m retire fetch-healthcare
+
+      - name: Climate (Open-Meteo, resumable)
+        if: github.event_name == 'schedule' || inputs.climate
+        timeout-minutes: 125
+        continue-on-error: true
+        run: python -m retire fetch-climate
+
+      - name: Rebuild town data
+        run: python -m retire build
+
+      - name: Commit and deploy if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ../site/data/towns.json data/derived/ data/processed/review_queue.csv
+          if git diff --cached --quiet; then echo "No data changes"; exit 0; fi
+          git commit -m "Collect data $(date -u +%F)"
+          git pull --rebase -q origin main
+          git push -q origin HEAD:main
+          gh workflow run deploy.yml --ref main

@@ -8,7 +8,7 @@ const PILLARS = {
   crowding:   {label:'Less crowded',       what:'Interim: city population from GeoNames (smaller scores higher). Will be replaced by satellite population density.'},
   healthcare: {label:'Healthcare nearby',  what:'Hospitals mapped in OpenStreetMap within 15 km and 30 km of the town centre, and the distance to the nearest one. OpenStreetMap coverage varies by town; accreditation (NABH) and PM-JAY lists come next.'},
   airport:    {label:'Airport nearby',     what:'Straight-line distance to the nearest airport with scheduled flights, and to the nearest major hub airport, from OurAirports. Road distance is longer, especially in hills.'},
-  climate:    {label:'Comfortable climate',what:'Days a year at 38 °C or hotter, hot and humid days, and cold nights, from ten years of Open-Meteo (ERA5) history.'},
+  climate:    {label:'Comfortable climate',what:'From 2024-2025 daily weather (Open-Meteo): days a year at 38 °C or hotter, days when it feels like 40 °C or more (humid heat), and nights at 8 °C or colder.'},
   cost:       {label:'Lower cost',         what:'Monthly budget range for a retired couple: rent, food, utilities, help, transport, health insurance. Each figure carries its source and date.'},
 };
 const REGION = {
@@ -192,13 +192,16 @@ function townPage(id){
     </div>
     ${safetyBlock(t)}
     <div class="grid2">${healthBlock(t)}${airportBlock(t)}</div>
-    <h2>Climate and cost</h2>
-    ${['climate','cost'].some(p => !t.pillars[p]) ? `<div class="gap">Not loaded yet: ${['climate','cost'].filter(p => !t.pillars[p]).map(p => esc(PILLARS[p].label.toLowerCase())).join(' and ')}. We show a gap rather than an estimate. <a href="#method">How these will be measured</a>.</div>` : ''}
+    ${climateBlock(t)}
+    <h2>Cost of living</h2>
+    <div class="gap">Monthly budgets are being collected town by town. We show a gap rather than an estimate. <a href="#method">How this will be measured</a>.</div>
     <h2>Similar towns</h2>
     <div class="chips">${similar(t).map(s => `<a class="chip" href="#town-${esc(s.id)}">${esc(s.name)}</a>`).join('')}</div>`;
   $('#cmpBtn').onclick = () => { toggleCompare(t.id); townPage(id); };
   $('#onMap').onclick = () => { setTimeout(() => { setHot(t.id); if (mapReady) map.flyTo({center:[t.lon,t.lat], zoom:7, offset:camOffset()}); }, 50); };
   drawAir(a.monthly);
+  if (t.pillars.climate) drawTemp(t.pillars.climate.tmax_monthly, t.pillars.climate.tmin_monthly);
+  track('town_view', {town: t.name, state: t.state || ''});
   document.title = `${t.name}: retire there? · RetireWhere`;
 }
 function safetyBlock(t){
@@ -216,6 +219,38 @@ function safetyBlock(t){
     </tbody></table></div>
     <div class="muted" style="font-size:.9rem"><p style="margin-top:0">These are cases <strong>registered</strong> by police across the whole district, not the town alone. Districts where people report readily and police register every complaint can look worse than places where crime goes unreported.</p>
     <p>Rates use Census 2011 population, so fast-growing districts look worse than they are. Source: <a href="${esc(DATA.meta.sources.safety.url)}">NCRB Crime in India</a>.</p></div></div>`;
+}
+function climateBlock(t){
+  const c = t.pillars.climate;
+  if (!c) return `<h2>Climate</h2><div class="gap">Weather history for this town is being collected. Until then this town is ranked without it.</div>`;
+  return `<h2>Climate <span class="tag">2024-2025 weather</span></h2>
+    <div class="grid2" style="margin-top:0"><div><table class="facts"><tbody>
+      <tr><th>Days a year at 38 °C or hotter</th><td class="n">${fmt(c.hot_days)}</td></tr>
+      <tr><th>Days that feel like 40 °C or more<br><small class="muted">heat plus humidity</small></th><td class="n">${fmt(c.heat_stress_days)}</td></tr>
+      <tr><th>Nights at 8 °C or colder</th><td class="n">${fmt(c.cold_nights)}</td></tr>
+      <tr><th>Rain a year</th><td class="n">${fmt(c.rain_mm)} mm</td></tr>
+    </tbody></table><p class="note">Source: <a href="https://open-meteo.com/">Open-Meteo</a> historical weather, ${esc(c.period || '2024-2025')}. Two recent years, so one unusual year can shift the numbers.</p></div>
+    <div class="card"><h3 style="margin:0">Average daily <span style="color:#f0a030">high</span> and <span style="color:#61c0bf">low</span> by month</h3><div class="fig" id="tempFig" role="img" aria-label="Monthly average high and low temperature in ${esc(t.name)}"></div></div></div>`;
+}
+let tempRO;
+function drawTemp(hi, lo){
+  const box = $('#tempFig'); if (!box || !hi) return;
+  const draw = () => {
+    if (box.clientWidth < 120) return;
+    const W = box.clientWidth, H = box.clientHeight, L = 30, B = 24, T = 10;
+    const all = [...hi, ...lo].filter(v => v != null), mn = Math.floor(Math.min(0, ...all) / 10) * 10, mx = Math.ceil(Math.max(40, ...all) / 10) * 10;
+    const x = i => L + (W - L - 10) * (i + .5) / 12, y = v => T + (H - T - B) * (1 - (v - mn) / (mx - mn));
+    const line = (vs, col) => `<polyline fill="none" stroke="${col}" stroke-width="2" points="${vs.map((v,i) => v == null ? '' : x(i) + ',' + y(v)).join(' ')}"/>` +
+      vs.map((v,i) => v == null ? '' : `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${col}"><title>${MONTHS[i]}: ${v} °C</title></circle>`).join('');
+    const ticks = []; for (let v = mn; v <= mx; v += 10) ticks.push(v);
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
+      ${ticks.map(v => `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity=".15"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="currentColor">${v}°</text>`).join('')}
+      ${mx >= 38 ? `<line x1="${L}" x2="${W}" y1="${y(38)}" y2="${y(38)}" stroke="#f0a030" stroke-dasharray="4 4"/><text x="${W-4}" y="${y(38)-4}" text-anchor="end" font-size="11" fill="#f0a030">38°</text>` : ''}
+      ${line(hi, '#f0a030')}${line(lo, '#61c0bf')}
+      ${MONTHS.map((m,i) => `<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="currentColor">${W < 420 ? m[0] : m}</text>`).join('')}
+    </svg>`;
+  };
+  tempRO?.disconnect(); tempRO = new ResizeObserver(draw); tempRO.observe(box);
 }
 function healthBlock(t){
   const h = t.pillars.healthcare;
@@ -239,10 +274,11 @@ function airportBlock(t){
 }
 function med(k){ const v = TOWNS.map(t => t.pillars.safety && t.pillars.safety[k]).filter(x => x != null).sort((a,b)=>a-b); return v.length ? v[Math.floor(v.length/2)] : null; }
 function similar(t){
-  const ps = AVAIL.filter(p => pscore(t,p)!=null);
-  return TOWNS.filter(x => x.id!==t.id && ps.every(p => pscore(x,p)!=null))
-    .map(x => ({x, d: ps.reduce((s,p) => s + (pscore(x,p)-pscore(t,p))**2, 0)}))
-    .sort((a,b) => a.d-b.d).slice(0,5).map(r => r.x);
+  // Compare on the scores both towns have (data fills in at different times), at least three.
+  const ps = AVAIL.filter(p => pscore(t,p) != null);
+  return TOWNS.filter(x => x.id !== t.id)
+    .map(x => { const sh = ps.filter(p => pscore(x,p) != null); return {x, n: sh.length, d: sh.reduce((s,p) => s + (pscore(x,p)-pscore(t,p))**2, 0) / Math.max(sh.length,1)}; })
+    .filter(r => r.n >= Math.min(3, ps.length)).sort((a,b) => a.d-b.d).slice(0,5).map(r => r.x);
 }
 let airRO;
 function drawAir(vals){
@@ -263,6 +299,7 @@ function drawAir(vals){
 
 /* ---------- compare ---------- */
 function toggleCompare(id){
+  track('compare_toggle', {town: id});
   const i = S.compare.indexOf(id);
   if (i >= 0) S.compare.splice(i,1); else { if (S.compare.length >= 3) S.compare.shift(); S.compare.push(id); }
   store.set('rm.compare', S.compare); $('#cmpCount').textContent = S.compare.length;
@@ -281,6 +318,8 @@ function comparePage(){
     ['Nearest airport (km)', t => t.pillars.airport && t.pillars.airport.km, 'min'],
     ['Nearest major airport (km)', t => t.pillars.airport && t.pillars.airport.major_km, 'min'],
     ['Hospitals within 15 km', t => t.pillars.healthcare && t.pillars.healthcare.hospitals_15km, 'max'],
+    ['Days at 38 °C or hotter', t => t.pillars.climate && t.pillars.climate.hot_days, 'min'],
+    ['Days feeling 40 °C or more', t => t.pillars.climate && t.pillars.climate.heat_stress_days, 'min'],
     ['Population', t => t.pillars.crowding.population, 'min', lakh],
   ];
   el.innerHTML = `<h1>Compare towns</h1><p class="lead">Best value in each row is highlighted. Scores use your current weights.</p>
@@ -297,6 +336,9 @@ function methodPage(){
   $('#buildInfo').textContent = `Data built ${DATA.meta.generated}. Air window ${DATA.meta.air.window_start} to ${DATA.meta.air.window_end}. ${DATA.meta.town_count} towns scored; ${DATA.meta.review_count} more are waiting for a location check.`;
 }
 
+/* ---------- analytics (only if a gtag snippet was injected at deploy) ---------- */
+function track(name, params){ try { if (window.gtag) window.gtag('event', name, params || {}); } catch {} }
+
 /* ---------- routing ---------- */
 function route(){
   const h = location.hash.slice(1) || 'map';
@@ -308,6 +350,7 @@ function route(){
   if (view === 'compare') comparePage();
   if (view === 'method') methodPage();
   if (view === 'map' && mapReady) setTimeout(() => map.resize(), 0);
+  track('page_view', {page_location: location.href, page_title: document.title});
   if (view !== 'map') scrollTo(0,0);
 }
 
@@ -315,6 +358,7 @@ function route(){
 function bind(){
   $('#weights').addEventListener('input', e => { const p=e.target.dataset.p; if(!p) return; S.weights[p]=+e.target.value;
     $('#wo-'+p).textContent=['Ignore','Low','Medium','High','Top'][S.weights[p]]; store.set('rm.weights',S.weights); renderList(); announce($('#count').textContent + ', ranking updated'); });
+  $('#weights').addEventListener('change', e => { if (e.target.dataset.p) track('weight_change', {pillar: e.target.dataset.p, value: +e.target.value}); });
   $('#resetW').onclick = () => { for (const p in S.weights) S.weights[p]=2; store.set('rm.weights',S.weights); renderWeights(); renderList(); announce('Weights reset'); };
   $('#q').addEventListener('input', e => { S.q=e.target.value; renderList(); });
   $('#maxAqi').addEventListener('input', e => { S.maxAqi=+e.target.value; $('#maxAqiOut').textContent = S.maxAqi>=220?'any':S.maxAqi; renderList(); });

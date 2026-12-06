@@ -53,7 +53,7 @@ SOURCES = {
         "licence": "Public domain",
     },
     "climate": {
-        "name": "Open-Meteo historical weather API (ERA5 reanalysis)",
+        "name": "Open-Meteo historical weather API, daily data 2024-2025",
         "url": "https://open-meteo.com/",
         "licence": "CC BY 4.0",
     },
@@ -86,9 +86,9 @@ INDICATORS = {
         ("property_rate", -1, 0.4),  # theft + burglary per lakh, district
     ],
     "climate": [
-        ("hot_days", -1, 0.5),       # days/yr with max temp >= 38 C
-        ("muggy_days", -1, 0.3),     # days/yr with mean RH >= 80% and max temp >= 30 C
-        ("cold_nights", -1, 0.2),    # nights/yr with min temp <= 8 C
+        ("hot_days", -1, 0.4),          # days/yr with max temp >= 38 C
+        ("heat_stress_days", -1, 0.4),  # days/yr with feels-like max >= 40 C (humid heat)
+        ("cold_nights", -1, 0.2),       # nights/yr with min temp <= 8 C
     ],
     "healthcare": [
         ("hospitals_15km", +1, 0.4),

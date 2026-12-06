@@ -108,7 +108,8 @@ def to_json(df: pd.DataFrame, air_meta: dict, review: list[dict]) -> dict:
         if _clean(g("hot_days")) is not None:
             pillars["climate"] = {
                 "score": _clean(g("score_climate")), "method": "modelled",
-                "hot_days": _clean(g("hot_days")), "muggy_days": _clean(g("muggy_days")),
+                "hot_days": _clean(g("hot_days")), "heat_stress_days": _clean(g("heat_stress_days")),
+                "period": _clean(g("climate_period")),
                 "cold_nights": _clean(g("cold_nights")), "rain_mm": _clean(g("rain_mm")),
                 "tmax_monthly": _list(g("tmax_monthly")), "tmin_monthly": _list(g("tmin_monthly")),
             }

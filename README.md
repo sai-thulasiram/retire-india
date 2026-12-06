@@ -59,7 +59,10 @@ cd site && python -m http.server 8000   # open http://localhost:8000
 
 ## Deploy (Cloudflare Workers static assets, same as aerorisk)
 
-`wrangler.jsonc` serves `./site` as static assets; `.github/workflows/deploy.yml` tests and deploys on every push to `main`, and every Monday refreshes the AQI data first.
+`wrangler.jsonc` serves `./site` as static assets. Two workflows:
+
+- `deploy.yml`: tests and deploys on every push to `main`; Mondays it refreshes AQI first. Finishes in a few minutes.
+- `collect-data.yml`: nightly, the slow downloads. Climate (Open-Meteo, resumable and paced under the free limits, so the first fill takes two nights) and hospitals (all of India from OpenStreetMap in one request, refreshed on the 1st). Commits `pipeline/data/derived/` and starts a deploy. Run it by hand from Actions → collect-data → Run workflow.
 
 One-time setup:
 
@@ -67,7 +70,7 @@ One-time setup:
 2. **Account ID:** Cloudflare dashboard → Workers & Pages → right-hand column, **Account ID**.
 3. **GitHub → repo Settings → Secrets and variables → Actions:**
    - Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
-   - Variables (optional): `UMAMI_WEBSITE_ID`, `CF_BEACON_TOKEN` (Cloudflare Web Analytics, only while on workers.dev)
+   - Variables (optional): `GA_MEASUREMENT_ID` (Google Analytics 4, e.g. `G-XXXXXXX`), `UMAMI_WEBSITE_ID`, `CF_BEACON_TOKEN`
 4. Run **Actions → build-and-deploy → Run workflow**. The site appears at `https://retire-india.<your-subdomain>.workers.dev`.
 
 Connecting retirewhere.in (routes are already in `wrangler.jsonc`):

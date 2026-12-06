@@ -3,8 +3,8 @@
   fetch-air          download the latest CPCB bulletin archive
   prepare-safety DIR  map towns to districts and extract NCRB district crime (DIR = india-crime-atlas checkout)
   fetch-airports     refresh the OurAirports list of Indian airports with scheduled flights
-  fetch-climate      Open-Meteo climate history for every scored town (slow, cached)
-  fetch-healthcare   OpenStreetMap hospitals within 30 km of every town (slow, cached)
+  fetch-climate      Open-Meteo 2024-2025 daily weather per town (resumable, paced under free limits)
+  fetch-healthcare   all OpenStreetMap hospitals in India in one request, summarised per town
   build              resolve towns, score, validate, write site/data/towns.json
   graph              same as build, orchestrated by LangGraph
   review             print the towns waiting for a human decision
@@ -43,7 +43,8 @@ def main(argv: list[str]) -> None:
     elif cmd == "fetch-airports":
         airports.fetch()
     elif cmd == "fetch-climate":
-        climate.fetch_all(scored_towns())
+        missing = climate.fetch_all(scored_towns())
+        print(f"::notice::climate towns still missing: {missing}")
     elif cmd == "fetch-healthcare":
         healthcare.fetch_all(scored_towns())
     elif cmd == "build":

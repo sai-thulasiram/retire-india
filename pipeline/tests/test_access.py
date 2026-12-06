@@ -18,17 +18,39 @@ def test_airport_nearest_and_major(tmp_path, monkeypatch):
     assert r.major_airport_iata == "BLR" and 130 < r.major_airport_km < 175
 
 
-def test_overpass_parse_dedupes_and_counts():
-    text = json.dumps({"elements": [
+def test_india_hospitals_dedupe_and_per_town_counts():
+    import numpy as np
+    elements = [
         {"type": "node", "id": 1, "lat": 12.31, "lon": 76.64, "tags": {"name": "Near", "emergency": "yes"}},
         {"type": "way", "id": 2, "center": {"lat": 12.50, "lon": 76.64}, "tags": {"name": "Far"}},
-        {"type": "node", "id": 1, "lat": 12.31, "lon": 76.64, "tags": {"name": "Near"}},   # duplicate from 2nd tag query
+        {"type": "node", "id": 1, "lat": 12.31, "lon": 76.64, "tags": {"name": "Near"}},   # same hospital from 2nd tag query
         {"type": "node", "id": 3, "lat": 12.30, "lon": 76.65, "tags": {}},               # unnamed
-    ]})
-    p = healthcare.parse(text, 12.30, 76.64)
+        {"type": "node", "id": 4, "lat": 28.60, "lon": 77.20, "tags": {"name": "Delhi"}}, # far away
+        {"type": "relation", "id": 5, "tags": {"name": "no coordinates"}},
+    ]
+    hosp = healthcare.hospitals_from(elements)
+    assert len(hosp) == 4
+    H = np.radians(np.array([[h["lat"], h["lon"]] for h in hosp]))
+    p = healthcare.per_town(12.30, 76.64, hosp, H)
     assert p["hospitals_30km"] == 3 and p["hospitals_15km"] == 2
     assert p["emergency_15km"] == 1 and p["hospital_nearest_km"] < 2
     assert [h["name"] for h in p["nearby"]] == ["Near", "Far"]
+
+
+def test_climate_summary_from_daily():
+    from retire import climate
+    days = pd.date_range("2024-01-01", "2025-12-31")
+    hot = days.month.isin([4, 5])                    # Apr-May hot
+    daily = {
+        "time": days.strftime("%Y-%m-%d").tolist(),
+        "temperature_2m_max": [40.0 if h else 30.0 for h in hot],
+        "temperature_2m_min": [6.0 if m == 1 else 20.0 for m in days.month],
+        "apparent_temperature_max": [42.0 if m == 5 else 30.0 for m in days.month],
+        "precipitation_sum": [1.0] * len(days),
+    }
+    c = climate.summarise_daily(daily)
+    assert c["hot_days"] == 61 and c["heat_stress_days"] == 31 and c["cold_nights"] == 31
+    assert c["rain_mm"] == 366 and c["tmax_monthly"][4] == 40.0 and len(c["tmin_monthly"]) == 12
 
 
 def test_healthcare_reads_committed_summary(tmp_path, monkeypatch):
