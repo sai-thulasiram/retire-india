@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+pipeline/data/raw/
+.pytest_cache/
+node_modules/
+.DS_Store
+pipeline/data/processed/*.parquet

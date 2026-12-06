@@ -1,0 +1,42 @@
+cpcb_name,reason
+Aurangabad (Bihar),name has a qualifier; needs a human to confirm location
+Aurangabad (Maharashtra),name has a qualifier; needs a human to confirm location
+Byrnihat (Meghalaya),name has a qualifier; needs a human to confirm location
+Ambernath,no GeoNames city >= 15k population
+Anpara,no GeoNames city >= 15k population
+Ballabgarh,no GeoNames city >= 15k population
+Belapur,no GeoNames city >= 15k population
+Bileipada,no GeoNames city >= 15k population
+Byrnihat,no GeoNames city >= 15k population
+Chhal,no GeoNames city >= 15k population
+Chikkaballapur,no GeoNames city >= 15k population
+Davanagere,no GeoNames city >= 15k population
+Dharwad,no GeoNames city >= 15k population
+Ernakulam,"alias points at Kochi, already used by Kochi"
+Gorakhpur,several similar-sized candidates
+Gummidipoondi,no GeoNames city >= 15k population
+Jalore,no GeoNames city >= 15k population
+Jorapokhar,no GeoNames city >= 15k population
+Khairthal,no GeoNames city >= 15k population
+Khora,no GeoNames city >= 15k population
+Kolar,several similar-sized candidates
+Kunjemura,no GeoNames city >= 15k population
+Kurukshetra,no GeoNames city >= 15k population
+Loni_Dehat,no GeoNames city >= 15k population
+Loni_Ghaziabad,no GeoNames city >= 15k population
+Mandi Gobindgarh,no GeoNames city >= 15k population
+Mandikhera,no GeoNames city >= 15k population
+Manguraha,no GeoNames city >= 15k population
+Milupara,no GeoNames city >= 15k population
+Modinagar,no GeoNames city >= 15k population
+Nandesari,no GeoNames city >= 15k population
+Palkalaiperur,no GeoNames city >= 15k population
+Panchgaon,no GeoNames city >= 15k population
+Ramanagara,no GeoNames city >= 15k population
+Sivasagar,no GeoNames city >= 15k population
+Suakati,no GeoNames city >= 15k population
+Tensa,no GeoNames city >= 15k population
+Tumidih,no GeoNames city >= 15k population
+Vatva,no GeoNames city >= 15k population
+Virudhunagar,no GeoNames city >= 15k population
+Sagar,"CPCB says Madhya Pradesh, matched city is in Karnataka"

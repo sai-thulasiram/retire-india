@@ -1,0 +1,54 @@
+"""CLI: python -m retire <command>
+
+  fetch-air          download the latest CPCB bulletin archive
+  fetch-climate      Open-Meteo climate history for every scored town (slow, cached)
+  fetch-healthcare   OpenStreetMap hospitals within 30 km of every town (slow, cached)
+  build              resolve towns, score, validate, write site/data/towns.json
+  graph              same as build, orchestrated by LangGraph
+  review             print the towns waiting for a human decision
+"""
+from __future__ import annotations
+
+import sys
+
+import pandas as pd
+import requests
+
+from . import build, climate, config, healthcare
+
+
+def fetch_air() -> None:
+    config.RAW.mkdir(parents=True, exist_ok=True)
+    r = requests.get(config.AQI_BULLETINS_URL, timeout=120)
+    r.raise_for_status()
+    config.AQI_BULLETINS_FILE.write_bytes(r.content)
+    print(f"saved {len(r.content) / 1e6:.1f} MB to {config.AQI_BULLETINS_FILE}")
+
+
+def scored_towns() -> pd.DataFrame:
+    payload = build.previous_payload() or build.run(publish=True)
+    return pd.DataFrame([{"id": t["id"], "lat": t["lat"], "lon": t["lon"]} for t in payload["towns"]])
+
+
+def main(argv: list[str]) -> None:
+    cmd = argv[0] if argv else "build"
+    if cmd == "fetch-air":
+        fetch_air()
+    elif cmd == "fetch-climate":
+        climate.fetch_all(scored_towns())
+    elif cmd == "fetch-healthcare":
+        healthcare.fetch_all(scored_towns())
+    elif cmd == "build":
+        p = build.run()
+        print(f"wrote {p['meta']['town_count']} towns; {p['meta']['review_count']} waiting for review")
+    elif cmd == "graph":
+        from . import graph
+        graph.run(ask_human="--ask" in argv)
+    elif cmd == "review":
+        print(pd.read_csv(config.REVIEW_QUEUE_FILE).to_string(index=False))
+    else:
+        print(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

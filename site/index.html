@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RetireMap India</title>
+<meta name="description" content="Compare Indian towns for retirement on measured air quality, crowding, healthcare, climate and cost. Set your own priorities and see every source.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="strip">
+  <a class="brand" href="#map" aria-label="RetireMap India, home">RetireMap <span>India</span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="#map" data-view="map">Find a town</a>
+    <a href="#compare" data-view="compare">Compare <span id="cmpCount" class="pill">0</span></a>
+    <a href="#method" data-view="method">How we score</a>
+    <button id="textSize" class="ghost" type="button" aria-pressed="false" title="Larger text">A<span aria-hidden="true">+</span></button>
+  </nav>
+</header>
+
+<main>
+  <!-- FIND: filters + ranked list + map -->
+  <section id="view-map" class="view finder" aria-labelledby="findTitle">
+    <aside class="panel">
+      <h1 id="findTitle">Where could you retire well?</h1>
+      <p class="lead">Ranked on measured air quality and town size. More data is coming; gaps are never filled with guesses.</p>
+
+      <div class="search">
+        <label for="q">Search a town or state</label>
+        <input id="q" type="search" placeholder="e.g. Mysuru, Kerala" autocomplete="off">
+      </div>
+
+      <details class="box" id="wbox" open>
+        <summary>What matters to you?</summary>
+        <div id="weights" class="weights"></div>
+        <button id="resetW" class="link" type="button">Reset to equal</button>
+      </details>
+
+      <details class="box">
+        <summary>Must-haves</summary>
+        <div class="field">
+          <label for="maxAqi">Average AQI no higher than <output id="maxAqiOut">any</output></label>
+          <input id="maxAqi" type="range" min="40" max="220" step="10" value="220">
+        </div>
+        <div class="field">
+          <label for="size">Town size</label>
+          <select id="size">
+            <option value="0">Any size</option>
+            <option value="1000000">Under 10 lakh people</option>
+            <option value="500000">Under 5 lakh people</option>
+            <option value="200000">Under 2 lakh people</option>
+          </select>
+        </div>
+        <fieldset class="field">
+          <legend>Region</legend>
+          <div id="regions" class="chips"></div>
+        </fieldset>
+      </details>
+
+      <div class="listhead">
+        <p id="count" role="status" aria-live="polite"></p>
+        <button id="showMap" class="btn mobile-only" type="button">Show on map</button>
+      </div>
+      <ol id="list" class="list"></ol>
+    </aside>
+
+    <div class="mapwrap" id="mapwrap">
+      <div id="map" role="region" aria-label="Map of ranked towns"></div>
+      <div class="legend" aria-hidden="true"><span>Lower score</span><i></i><span>Higher score</span></div>
+      <p id="mapNote" class="mapnote" hidden></p>
+      <button id="showList" class="btn mobile-only floating" type="button">Back to list</button>
+    </div>
+  </section>
+
+  <!-- TOWN -->
+  <section id="view-town" class="view page" hidden aria-live="polite"></section>
+
+  <!-- COMPARE -->
+  <section id="view-compare" class="view page" hidden></section>
+
+  <!-- METHOD -->
+  <section id="view-method" class="view page" hidden>
+    <div class="prose">
+      <h1>How we score towns</h1>
+      <p class="lead">Every number on this site is measured, mapped or estimated from a named source, with its date. Where we have no data, the town shows a gap instead of a guess.</p>
+      <h2>The five pillars</h2>
+      <div id="methodPillars"></div>
+      <h2>From numbers to a score</h2>
+      <p>Each indicator is turned into a percentile among the towns that have it: 100 means best of all towns listed, 50 means middle. A pillar is the weighted average of its indicators. The overall score is the average of the pillars a town has, using your weights. Towns missing a pillar are scored only on the pillars they have, and the town page says so.</p>
+      <h2>Known limits</h2>
+      <ul>
+        <li>Most towns have one government air monitor, so a town average can miss a polluted or clean neighbourhood.</li>
+        <li>Town size uses city population from GeoNames. It stands in for crowding until satellite population-density data is added.</li>
+        <li>Coordinates mark the town centre. The map deliberately draws no borders.</li>
+        <li>Towns whose name could not be matched with confidence wait for a human check rather than appear in the wrong place.</li>
+      </ul>
+      <h2>Sources</h2>
+      <ul id="sources"></ul>
+      <p class="muted" id="buildInfo"></p>
+      <p class="muted">This site gives information, not medical, financial or legal advice.</p>
+    </div>
+  </section>
+</main>
+
+<div id="sr" class="sr" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

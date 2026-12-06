@@ -1,0 +1,249 @@
+State,City
+Andhra Pradesh,Amaravati
+Andhra Pradesh,Anantapur
+Andhra Pradesh,Chittoor
+Andhra Pradesh,Kadapa
+Andhra Pradesh,Rajamahendravaram
+Andhra Pradesh,Tirupati
+Andhra Pradesh,Vijayawada
+Andhra Pradesh,Visakhapatnam
+Arunachal Pradesh,Naharlagun
+Assam,Byrnihat
+Assam,Guwahati
+Assam,Nagaon
+Assam,Nalbari
+Assam,Silchar
+Assam,Sivasagar
+Bihar,Araria
+Bihar,Arrah
+Bihar,Bettiah
+Bihar,Bhagalpur
+Bihar,Bihar Sharif
+Bihar,Darbhanga
+Bihar,Gaya
+Bihar,Hajipur
+Bihar,Katihar
+Bihar,Kishanganj
+Bihar,Manguraha
+Bihar,Motihari
+Bihar,Munger
+Bihar,Muzaffarpur
+Bihar,Patna
+Bihar,Rajgir
+Bihar,Saharsa
+Bihar,Samastipur
+Bihar,Sasaram
+Bihar,Siwan
+Chandigarh,Chandigarh
+Chhattisgarh,Bhilai
+Chhattisgarh,Bilaspur
+Chhattisgarh,Chhal
+Chhattisgarh,Korba
+Chhattisgarh,Kunjemura
+Chhattisgarh,Milupara
+Chhattisgarh,Raipur
+Chhattisgarh,Tumidih
+Delhi,Delhi
+Gujarat,Ahmedabad
+Gujarat,Ankleshwar
+Gujarat,Gandhinagar
+Gujarat,Nandesari
+Gujarat,Surat
+Gujarat,Vapi
+Gujarat,Vatva
+Haryana,Ambala
+Haryana,Ballabgarh
+Haryana,Bhiwani
+Haryana,Charkhi Dadri
+Haryana,Dharuhera
+Haryana,Faridabad
+Haryana,Fatehabad
+Haryana,Gurugram
+Haryana,Hisar
+Haryana,Jind
+Haryana,Kaithal
+Haryana,Karnal
+Haryana,Kurukshetra 
+Haryana,Mandikhera
+Haryana,Manesar
+Haryana,Narnaul
+Haryana,Panchkula
+Haryana,Panipat
+Haryana,Rohtak
+Haryana,Sirsa
+Haryana,Sonipat
+Haryana,Yamuna Nagar
+Himachal Pradesh,Baddi
+Jammu and Kashmir,Srinagar
+Jharkhand,Dhanbad
+Jharkhand,Jorapokhar
+Jharkhand,Pathardih
+Karnataka,Bagalkot
+Karnataka,Bengaluru
+Karnataka,Bidar
+Karnataka,Chamarajanagar
+Karnataka,Chikkaballapur
+Karnataka,Chikkamagaluru
+Karnataka,Davanagere
+Karnataka,Dharwad
+Karnataka,Gadag
+Karnataka,Hassan
+Karnataka,Hubballi
+Karnataka,Karwar
+Karnataka,Kolar
+Karnataka,Madikeri
+Karnataka,Mangalore
+Karnataka,Mysuru
+Karnataka,Raichur
+Karnataka,Ramanagara
+Karnataka,Shivamogga
+Karnataka,Tumakuru
+Karnataka,Udupi
+Karnataka,Vijayapura
+Karnataka,Yadgir
+Kerala,Eloor
+Kerala,Ernakulam
+Kerala,Kannur
+Kerala,Kochi
+Kerala,Kollam
+Kerala,Kozhikode
+Kerala,Thiruvananthapuram
+Kerala,Thrissur
+Madhya Pradesh,Bhopal
+Madhya Pradesh,Damoh
+Madhya Pradesh,Gwalior
+Madhya Pradesh,Indore
+Madhya Pradesh,Jabalpur
+Madhya Pradesh,Katni
+Madhya Pradesh,Maihar
+Madhya Pradesh,Mandideep
+Madhya Pradesh,Pithampur
+Madhya Pradesh,Sagar
+Madhya Pradesh,Satna
+Madhya Pradesh,Singrauli
+Madhya Pradesh,Ujjain
+Maharashtra,Ahmednagar
+Maharashtra,Akola
+Maharashtra,Amravati
+Maharashtra,Aurangabad
+Maharashtra,Badlapur
+Maharashtra,Belapur
+Maharashtra,Bhiwandi
+Maharashtra,Boisar
+Maharashtra,Chandrapur
+Maharashtra,Dhule
+Maharashtra,Jalgaon
+Maharashtra,Jalna
+Maharashtra,Kalyan
+Maharashtra,Kolhapur
+Maharashtra,Latur
+Maharashtra,Mahad
+Maharashtra,Mira-Bhayandar
+Maharashtra,Mumbai
+Maharashtra,Nagpur
+Maharashtra,Nashik
+Maharashtra,Parbhani
+Maharashtra,Pimpri-Chinchwad
+Maharashtra,Pune
+Maharashtra,Sangli
+Maharashtra,Solapur
+Maharashtra,Thane
+Maharashtra,Virar
+Manipur,Imphal
+Meghalaya,Shillong
+Mizoram,Aizawl
+Odisha,Angul
+Odisha,Balasore
+Odisha,Barbil
+Odisha,Baripada
+Odisha,Bhubaneswar
+Odisha,Bileipada
+Odisha,Brajrajnagar
+Odisha,Byasanagar
+Odisha,Cuttack
+Odisha,Keonjhar
+Odisha,Nayagarh
+Odisha,Rairangpur
+Odisha,Rourkela
+Odisha,Suakati
+Odisha,Talcher
+Odisha,Tensa
+Punjab,Amritsar
+Punjab,Bathinda
+Punjab,Jalandhar
+Punjab,Khanna
+Punjab,Ludhiana
+Punjab,Mandi Gobindgarh
+Punjab,Patiala
+Punjab,Rupnagar
+Rajasthan,Ajmer
+Rajasthan,Alwar
+Rajasthan,Banswara
+Rajasthan,Baran
+Rajasthan,Barmer
+Rajasthan,Bhiwadi
+Rajasthan,Bikaner
+Rajasthan,Bundi
+Rajasthan,Churu
+Rajasthan,Dausa
+Rajasthan,Dholpur
+Rajasthan,Dungarpur
+Rajasthan,Hanumangarh
+Rajasthan,Jaipur
+Rajasthan,Jaisalmer
+Rajasthan,Jalore
+Rajasthan,Jodhpur
+Rajasthan,Karauli
+Rajasthan,Kota
+Rajasthan,Nagaur
+Rajasthan,Pali
+Rajasthan,Rajsamand
+Rajasthan,Sikar
+Rajasthan,Sirohi
+Rajasthan,Sri Ganganagar
+Rajasthan,Udaipur
+Sikkim,Gangtok
+Tamil Nadu,Ariyalur
+Tamil Nadu,Chengalpattu
+Tamil Nadu,Chennai
+Tamil Nadu,Coimbatore
+Tamil Nadu,Cuddalore
+Tamil Nadu,Dindigul
+Tamil Nadu,Hosur
+Tamil Nadu,Kanchipuram
+Tamil Nadu,Ooty
+Tamil Nadu,Palkalaiperur
+Tamil Nadu,Ramanathapuram
+Tamil Nadu,Salem
+Tamil Nadu,Thoothukudi
+Tamil Nadu,Tiruchirappalli
+Tamil Nadu,Tirupur
+Tamil Nadu,Vellore
+Telangana,Hyderabad
+Tripura,Agartala
+Uttar Pradesh,Agra
+Uttar Pradesh,Baghpat
+Uttar Pradesh,Bareilly
+Uttar Pradesh,Bulandshahr
+Uttar Pradesh,Firozabad
+Uttar Pradesh,Ghaziabad
+Uttar Pradesh,Gorakhpur
+Uttar Pradesh,Hapur
+Uttar Pradesh,Kanpur
+Uttar Pradesh,Khurja
+Uttar Pradesh,Lucknow
+Uttar Pradesh,Meerut
+Uttar Pradesh,Moradabad
+Uttar Pradesh,Muzaffarnagar
+Uttar Pradesh,Noida
+Uttar Pradesh,Prayagraj
+Uttar Pradesh,Varanasi
+Uttar Pradesh,Vrindavan
+Uttarakhand,Dehradun
+Uttarakhand,Kashipur
+West Bengal,Asansol
+West Bengal,Barrackpore
+West Bengal,Haldia
+West Bengal,Howrah
+West Bengal,Kolkata
+West Bengal,Siliguri
