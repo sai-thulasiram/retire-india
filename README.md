@@ -1,6 +1,4 @@
-# Where to Retire in India (working title)
-
-> Name is a placeholder. "RetireMap" is taken (retire-map.com), so the final brand is decided with the domain.
+# RetireWhere ([retirewhere.in](https://retirewhere.in))
 
 An interactive map that ranks Indian towns for retirement on measured data, with user-set priorities and a source and date behind every number.
 
@@ -72,13 +70,13 @@ One-time setup:
    - Variables (optional): `UMAMI_WEBSITE_ID`, `CF_BEACON_TOKEN` (Cloudflare Web Analytics, only while on workers.dev)
 4. Run **Actions → build-and-deploy → Run workflow**. The site appears at `https://retire-india.<your-subdomain>.workers.dev`.
 
-When the domain is chosen:
+Connecting retirewhere.in (routes are already in `wrangler.jsonc`):
 
-1. Cloudflare → Add a domain (Free plan) → switch nameservers at the registrar to the two Cloudflare ones; turn DNSSEC off at the registrar until active.
-2. Uncomment `routes` in `wrangler.jsonc` with the domain and `www`, push. (Or Workers & Pages → retire-india → Domains → Add custom domain.)
-3. Rules → Redirect Rules → "Redirect from WWW to root".
-4. Set `workers_dev` to `false`, remove `CF_BEACON_TOKEN` (Web Analytics auto-setup takes over), submit to Google Search Console and Bing.
-5. Update `REPO` in `site/app.js` if the repo name changes.
+1. Cloudflare → **Add a domain** → `retirewhere.in` → **Free** plan. Delete any imported parking `A`/`CNAME` records for `@` and `www`.
+2. At the registrar: replace its nameservers with the two `*.ns.cloudflare.com` ones Cloudflare shows; turn DNSSEC off there until Cloudflare says the zone is active.
+3. When the "domain is now active" email arrives, run **Actions → build-and-deploy**. The Worker attaches `retirewhere.in` and `www.retirewhere.in` itself.
+4. Rules → Redirect Rules → **Redirect from WWW to root**. Optionally re-enable DNSSEC from Cloudflare (DNS → Settings) and add the DS record at the registrar.
+5. Then set `workers_dev` to `false`, drop `CF_BEACON_TOKEN` (Web Analytics auto-setup covers the zone), and submit `https://retirewhere.in/sitemap.xml` to Google Search Console and Bing Webmaster Tools.
 
 Local preview: `cd site && python -m http.server 8000`, or `npx wrangler dev`.
 

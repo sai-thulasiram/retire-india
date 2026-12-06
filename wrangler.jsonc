@@ -8,11 +8,12 @@
     "not_found_handling": "single-page-application",
     "html_handling": "auto-trailing-slash"
   },
-  // Uncomment when the domain is decided and its zone is on Cloudflare:
-  // "routes": [
-  //   { "pattern": "example.in", "custom_domain": true },
-  //   { "pattern": "www.example.in", "custom_domain": true }
-  // ],
+  // retirewhere.in must be an active zone in this Cloudflare account, or deploy fails on these routes.
+  "routes": [
+    { "pattern": "retirewhere.in", "custom_domain": true },
+    { "pattern": "www.retirewhere.in", "custom_domain": true }
+  ],
+  // Keep the workers.dev address until retirewhere.in is live, then set to false.
   "workers_dev": true,
   "observability": { "enabled": true }
 }

@@ -1,5 +1,5 @@
 {
-/* Where to Retire in India: client. All scoring with user weights happens here, from data/towns.json. */
+/* RetireWhere (retirewhere.in): client. All scoring with user weights happens here, from data/towns.json. */
 const REPO = 'https://github.com/sai-thulasiram/retire-india';
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const PILLARS = {
@@ -190,7 +190,7 @@ function townPage(id){
   $('#cmpBtn').onclick = () => { toggleCompare(t.id); townPage(id); };
   $('#onMap').onclick = () => { setTimeout(() => { setHot(t.id); if (mapReady) map.flyTo({center:[t.lon,t.lat], zoom:7, offset:camOffset()}); }, 50); };
   drawAir(a.monthly);
-  document.title = `${t.name} · Where to Retire in India`;
+  document.title = `${t.name}: retire there? · RetireWhere`;
 }
 function safetyBlock(t){
   const z = t.pillars.safety;
@@ -272,7 +272,7 @@ function route(){
   for (const v of ['map','town','compare','method']) $('#view-'+v).hidden = v !== view;
   document.querySelectorAll('.nav a').forEach(a => a.dataset.view===view ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
   if (view === 'town') townPage(h.slice(5));
-  else document.title = 'Where to Retire in India';
+  else document.title = 'RetireWhere: where to retire in India';
   if (view === 'compare') comparePage();
   if (view === 'method') methodPage();
   if (view === 'map' && mapReady) setTimeout(() => map.resize(), 0);
