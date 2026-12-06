@@ -27,7 +27,7 @@ const fmt = n => n == null ? '–' : Number(n).toLocaleString('en-IN');
 const lakh = n => n >= 1e5 ? (n/1e5).toLocaleString('en-IN',{maximumFractionDigits:1}) + ' lakh' : fmt(n);
 const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
-let DATA, TOWNS = [], AVAIL = [];
+let DATA, TOWNS = [], AVAIL = [], LIVE = [];
 const S = {
   weights: Object.assign({air:2, safety:2, healthcare:2, airport:2, crowding:2, climate:2, cost:2}, store.get('rm.weights', {})),
   q:'', maxAqi:220, size:0, maxAir:0, regions:new Set(), compare: store.get('rm.compare', []), hot:null,
@@ -36,9 +36,13 @@ let map, mapReady = false, popup;
 
 /* ---------- scoring ---------- */
 const pscore = (t,p) => t.pillars[p] ? t.pillars[p].score : null;
+const complete = t => LIVE.every(p => pscore(t,p) != null);
+const missingLive = t => LIVE.filter(p => pscore(t,p) == null);
+// Only towns with every live measure get an overall score: a town is never ranked on less evidence.
 function overall(t){
+  if (!complete(t)) return null;
   let num=0, den=0;
-  for (const p of AVAIL){ const s=pscore(t,p), w=S.weights[p]; if (s!=null && w>0){ num+=s*w; den+=w; } }
+  for (const p of LIVE){ const w=S.weights[p]; if (w>0){ num+=pscore(t,p)*w; den+=w; } }
   return den ? Math.round(num/den) : null;
 }
 function filtered(){
@@ -54,23 +58,43 @@ function filtered(){
 
 /* ---------- finder ---------- */
 function renderWeights(){
-  const soon = Object.keys(PILLARS).filter(p => !AVAIL.includes(p));
-  $('#weights').innerHTML = AVAIL.map(p => { const w = S.weights[p]; return `<div class="w">
+  const soon = Object.keys(PILLARS).filter(p => !LIVE.includes(p));
+  $('#weights').innerHTML = LIVE.map(p => { const w = S.weights[p]; return `<div class="w">
       <label for="w-${p}">${esc(PILLARS[p].label)}</label><output id="wo-${p}">${['Ignore','Low','Medium','High','Top'][w]}</output>
       <input id="w-${p}" type="range" min="0" max="4" step="1" value="${w}" data-p="${p}"></div>`; }).join('')
     + (soon.length ? `<p class="soon">Coming next: ${soon.map(p => esc(PILLARS[p].label.toLowerCase())).join(', ')}.</p>` : '');
 }
 function renderList(){
-  const rows = filtered();
-  $('#count').textContent = `${rows.length} of ${TOWNS.length} towns match`;
-  $('#list').innerHTML = rows.map(({t,o},i) => `<li><button class="row" data-id="${esc(t.id)}" type="button">
-      <span class="rank">${i+1}</span>
-      <span><strong>${esc(t.name)}</strong><small>${esc(t.state||'State not confirmed')} · AQI ${fmt(t.pillars.air.mean_aqi)}${t.pillars.airport ? ' · airport ' + fmt(t.pillars.airport.km) + ' km' : ''}</small></span>
-      <span class="score" aria-label="Score ${o ?? 'not available'}">${o ?? '–'}</span></button></li>`).join('')
-    || '<li class="muted" style="padding:1rem 0">No town meets every must-have. Try relaxing the AQI limit or the town size.</li>';
+  const rows = filtered(), ranked = rows.filter(r => r.o != null), partial = rows.filter(r => r.o == null);
+  $('#count').textContent = `${ranked.length} ranked towns match` + (partial.length ? ` · ${partial.length} with missing data listed below` : '');
+  const row = ({t,o}, i) => `<li><a class="row" data-id="${esc(t.id)}" href="/town/${esc(t.id)}/">
+      <span class="rank">${o != null ? i+1 : ''}</span>
+      <span><strong>${esc(t.name)}</strong><small>${esc(t.state||'State not confirmed')} · AQI ${fmt(t.pillars.air.mean_aqi)}${t.pillars.airport ? ' · airport ' + fmt(t.pillars.airport.km) + ' km' : ''}${o == null ? ' · missing ' + esc(missingLive(t).map(p => PILLARS[p].label.toLowerCase()).join(', ')) : ''}</small></span>
+      <span class="score ${o == null ? 'na' : ''}" aria-label="${o == null ? 'Not ranked: missing data' : 'Score ' + o}">${o ?? '–'}</span></a></li>`;
+  $('#list').innerHTML = (ranked.map(row).join('')
+    || '<li class="muted" style="padding:1rem 0">No ranked town meets every must-have. Try relaxing the AQI limit, airport distance or town size.</li>')
+    + (partial.length ? `<li class="listsep">Not enough data to rank (${partial.length})</li>` + partial.map(row).join('') : '');
   updateMap(rows);
 }
 function announce(msg){ const sr=$('#sr'); sr.textContent=''; setTimeout(()=>sr.textContent=msg, 50); }
+
+/* ---------- retirement profiles (presets for the sliders) ---------- */
+const PROFILES = {
+  'Balanced':           {air:2, safety:2, healthcare:2, airport:2, crowding:2, climate:2, cost:2},
+  'Clean air & quiet':  {air:4, safety:2, healthcare:2, airport:1, crowding:4, climate:2, cost:2},
+  'Healthcare first':   {air:2, safety:2, healthcare:4, airport:2, crowding:1, climate:2, cost:2},
+  'Safe & peaceful':    {air:3, safety:4, healthcare:2, airport:1, crowding:3, climate:2, cost:2},
+  'Close to an airport':{air:2, safety:2, healthcare:3, airport:4, crowding:1, climate:2, cost:2},
+  'Returning NRI':      {air:2, safety:3, healthcare:3, airport:4, crowding:2, climate:2, cost:1},
+};
+function applyProfile(name){
+  Object.assign(S.weights, PROFILES[name]); store.set('rm.weights', S.weights); store.set('rm.profile', name);
+  renderWeights(); renderProfiles(); renderList(); announce(`${name} profile applied. ${$('#count').textContent}`); track('profile', {name});
+}
+function renderProfiles(){
+  const cur = store.get('rm.profile', '');
+  $('#profiles').innerHTML = Object.keys(PROFILES).map(n => `<button class="chip" type="button" data-profile="${esc(n)}" aria-pressed="${n === cur}">${esc(n)}</button>`).join('');
+}
 
 /* ---------- map ---------- */
 const phone = () => matchMedia('(max-width:900px)').matches;
@@ -113,15 +137,15 @@ function onLoad(){
   map.addSource('towns', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
   map.addLayer({id:'towns', type:'circle', source:'towns', paint:{
     'circle-radius':['interpolate',['linear'],['zoom'],4,['interpolate',['linear'],['get','rank'],0,9,1,4],8,12],
-    'circle-color':['interpolate',['linear'],['get','score'],0,'#f0a030',50,'#6b7f99',100,'#61c0bf'],
-    'circle-stroke-color':'#12161b','circle-stroke-width':1, 'circle-opacity':.95}});
+    'circle-color':['case',['get','ranked'],['interpolate',['linear'],['get','score'],0,'#f0a030',50,'#6b7f99',100,'#61c0bf'],'rgba(0,0,0,0)'],
+    'circle-stroke-color':['case',['get','ranked'],'#12161b','#9aa7b4'],'circle-stroke-width':['case',['get','ranked'],1,1.5], 'circle-opacity':.95}});
   map.addLayer({id:'hot', type:'circle', source:'towns', filter:['==',['get','id'],''], paint:{
     'circle-radius':13,'circle-color':'rgba(0,0,0,0)','circle-stroke-color':'#ffffff','circle-stroke-width':2.5}});
   popup = new maplibregl.Popup({closeButton:false, offset:12});
   map.on('mousemove','towns', e => { map.getCanvas().style.cursor='pointer'; const f=e.features[0].properties;
-    popup.setLngLat(e.lngLat).setHTML(`<strong>${esc(f.name)}</strong><br>Score ${esc(f.score)} · AQI ${esc(f.aqi)}`).addTo(map); });
+    popup.setLngLat(e.lngLat).setHTML(`<strong>${esc(f.name)}</strong><br>${f.ranked ? 'Score ' + esc(f.score) : 'Not ranked: missing data'} · AQI ${esc(f.aqi)}`).addTo(map); });
   map.on('mouseleave','towns', () => { map.getCanvas().style.cursor=''; popup.remove(); });
-  map.on('click','towns', e => { location.hash = 'town-' + e.features[0].properties.id; });
+  map.on('click','towns', e => { location.href = '/town/' + e.features[0].properties.id + '/'; });
   if (window.__blank && window.__blank()) refLabels();
   renderList();
 }
@@ -137,7 +161,7 @@ function updateMap(rows){
   const n = Math.max(rows.length-1, 1);
   map.getSource('towns').setData({type:'FeatureCollection', features: rows.map(({t,o},i) => ({type:'Feature',
     geometry:{type:'Point', coordinates:[t.lon,t.lat]},
-    properties:{id:t.id, name:t.name, score:o ?? 0, aqi:t.pillars.air.mean_aqi, rank:i/n}}))});
+    properties:{id:t.id, name:t.name, score:o ?? 0, ranked: o != null, aqi:t.pillars.air.mean_aqi, rank:i/n}}))});
 }
 function setHot(id){
   S.hot = id;
@@ -307,6 +331,7 @@ function toggleCompare(id){
 function comparePage(){
   const el = $('#view-compare'), ts = S.compare.map(id => TOWNS.find(t => t.id===id)).filter(Boolean);
   if (!ts.length){ el.innerHTML = `<h1>Compare towns</h1><p class="lead">Add up to three towns from their pages to see them side by side.</p><a class="btn primary" href="#map">Find towns</a>`; return; }
+  if (location.hash.slice(1) !== 'compare/' + ts.map(t => t.id).join('/')) history.replaceState(null, '', '#compare/' + ts.map(t => t.id).join('/'));
   const rows = [
     ['Overall (your weights)', t => overall(t), 'max'],
     ...AVAIL.map(p => [PILLARS[p].label + ' score', t => pscore(t,p), 'max']),
@@ -322,11 +347,15 @@ function comparePage(){
     ['Days feeling 40 °C or more', t => t.pillars.climate && t.pillars.climate.heat_stress_days, 'min'],
     ['Population', t => t.pillars.crowding.population, 'min', lakh],
   ];
-  el.innerHTML = `<h1>Compare towns</h1><p class="lead">Best value in each row is highlighted. Scores use your current weights.</p>
-    <div class="scroll"><table class="cmp"><thead><tr><th></th>${ts.map(t => `<th><a href="#town-${esc(t.id)}">${esc(t.name)}</a><br><button class="link" data-rm="${esc(t.id)}" type="button">Remove</button></th>`).join('')}</tr></thead>
+  const share = location.origin + '/#compare/' + ts.map(t => t.id).join('/');
+  el.innerHTML = `<h1>Compare towns</h1><p class="lead">Best value in each row is highlighted. Scores use your current weights. Towns missing a measure show no overall score.</p>
+    <div class="actions"><button class="btn primary" id="copyCmp" type="button">Copy link to this comparison</button><span class="note" id="copyMsg" role="status"></span></div>
+    <div class="scroll"><table class="cmp"><thead><tr><th></th>${ts.map(t => `<th><a href="/town/${esc(t.id)}/">${esc(t.name)}</a><br><button class="link" data-rm="${esc(t.id)}" type="button">Remove</button></th>`).join('')}</tr></thead>
     <tbody>${rows.map(([label,f,best,show]) => { const vs = ts.map(f), ok = vs.filter(v=>v!=null), b = ok.length>1 ? (best==='max'?Math.max(...ok):Math.min(...ok)) : null;
       return `<tr><td>${esc(label)}</td>${vs.map(v => `<td class="${v===b?'best':''}">${v==null?'–':(show?show(v):fmt(v))}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`;
   el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { toggleCompare(b.dataset.rm); comparePage(); });
+  $('#copyCmp').onclick = async () => { try { await navigator.clipboard.writeText(share); $('#copyMsg').textContent = 'Link copied: ' + share; }
+    catch { $('#copyMsg').textContent = share; } track('compare_share', {towns: ts.length}); };
 }
 
 /* ---------- method ---------- */
@@ -342,11 +371,15 @@ function track(name, params){ try { if (window.gtag) window.gtag('event', name, 
 /* ---------- routing ---------- */
 function route(){
   const h = location.hash.slice(1) || 'map';
-  const view = h.startsWith('town-') ? 'town' : (['map','compare','method'].includes(h) ? h : 'map');
+  if (h.startsWith('town-')) { location.replace('/town/' + h.slice(5) + '/'); return; }
+  if (h.startsWith('compare/')) {   // shareable: #compare/mysuru/coimbatore/udupi
+    const ids = h.split('/').slice(1).filter(id => TOWNS.some(t => t.id === id)).slice(0,3);
+    if (ids.length) { S.compare = ids; store.set('rm.compare', ids); $('#cmpCount').textContent = ids.length; }
+  }
+  const view = h.startsWith('compare') ? 'compare' : (['map','method'].includes(h) ? h : 'map');
   for (const v of ['map','town','compare','method']) $('#view-'+v).hidden = v !== view;
   document.querySelectorAll('.nav a').forEach(a => a.dataset.view===view ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
-  if (view === 'town') townPage(h.slice(5));
-  else document.title = 'RetireWhere: where to retire in India';
+  document.title = 'RetireWhere: where to retire in India';
   if (view === 'compare') comparePage();
   if (view === 'method') methodPage();
   if (view === 'map' && mapReady) setTimeout(() => map.resize(), 0);
@@ -356,7 +389,8 @@ function route(){
 
 /* ---------- events ---------- */
 function bind(){
-  $('#weights').addEventListener('input', e => { const p=e.target.dataset.p; if(!p) return; S.weights[p]=+e.target.value;
+  $('#profiles').addEventListener('click', e => { const n = e.target.dataset.profile; if (n) applyProfile(n); });
+  $('#weights').addEventListener('input', e => { const p=e.target.dataset.p; if(!p) return; S.weights[p]=+e.target.value; store.set('rm.profile',''); document.querySelectorAll('[data-profile]').forEach(b=>b.setAttribute('aria-pressed','false'));
     $('#wo-'+p).textContent=['Ignore','Low','Medium','High','Top'][S.weights[p]]; store.set('rm.weights',S.weights); renderList(); announce($('#count').textContent + ', ranking updated'); });
   $('#weights').addEventListener('change', e => { if (e.target.dataset.p) track('weight_change', {pillar: e.target.dataset.p, value: +e.target.value}); });
   $('#resetW').onclick = () => { for (const p in S.weights) S.weights[p]=2; store.set('rm.weights',S.weights); renderWeights(); renderList(); announce('Weights reset'); };
@@ -367,7 +401,6 @@ function bind(){
   $('#regions').innerHTML = Object.keys(REGION).map(r => `<button class="chip" type="button" aria-pressed="false" data-r="${r}">${r}</button>`).join('');
   $('#regions').addEventListener('click', e => { const r=e.target.dataset.r; if(!r) return; S.regions.has(r)?S.regions.delete(r):S.regions.add(r);
     e.target.setAttribute('aria-pressed', S.regions.has(r)); renderList(); announce($('#count').textContent); });
-  $('#list').addEventListener('click', e => { const b=e.target.closest('.row'); if (b) location.hash='town-'+b.dataset.id; });
   $('#list').addEventListener('mouseover', e => { const b=e.target.closest('.row'); if (b && b.dataset.id!==S.hot) setHot(b.dataset.id); });
   const sheet = full => { $('#panel').dataset.state = full ? 'full' : 'peek'; $('#sheetToggle').setAttribute('aria-expanded', full);
     $('#sheetLabel').textContent = full ? 'Show more map' : 'Show the ranked list'; if (!full) $('#panel').scrollTop = 0; setTimeout(fitIndia, 50); };
@@ -386,10 +419,11 @@ async function start(){
   TOWNS = DATA.towns;
   document.querySelector('.panel .eyebrow').textContent = `${TOWNS.length} towns · measured data, updated ${DATA.meta.generated}`;
   AVAIL = Object.keys(PILLARS).filter(p => TOWNS.some(t => pscore(t,p) != null));
+  LIVE = DATA.meta.live_pillars || AVAIL;
   S.compare = S.compare.filter(id => TOWNS.some(t => t.id===id));
   $('#cmpCount').textContent = S.compare.length;
   if (matchMedia('(max-width:900px)').matches) $('#wbox').open = false;
-  renderWeights(); bind(); renderList(); initMap(); route();
+  renderWeights(); renderProfiles(); bind(); renderList(); initMap(); route();
 }
 start();
 }

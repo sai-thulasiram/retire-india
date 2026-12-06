@@ -34,6 +34,9 @@ def compute(bulletins: pd.DataFrame, towns: pd.DataFrame) -> tuple[pd.DataFrame,
                      .rename(columns={"source": "cost_source", "as_of": "cost_as_of"}), how="left")
     scores = score.pillar_scores(df)
     df = df.join(scores.add_prefix("score_"))
+    df["coverage"] = score.coverage(scores).round(2)
+    df["overall_default"] = score.overall(scores)
+    df.attrs["live"] = score.live_pillars(scores)
     return df, air_meta
 
 
@@ -137,6 +140,7 @@ def to_json(df: pd.DataFrame, air_meta: dict, review: list[dict]) -> dict:
         out.append({
             "id": tid, "name": r["name"], "cpcb_name": r.cpcb_name, "state": _clean(r.state),
             "lat": float(r.lat), "lon": float(r.lon), "match": r.match, "pillars": pillars,
+            "coverage": _clean(g("coverage")),
         })
     out.sort(key=lambda t: t["name"])
     return {
@@ -145,6 +149,10 @@ def to_json(df: pd.DataFrame, air_meta: dict, review: list[dict]) -> dict:
             "air": air_meta,
             "sources": config.SOURCES,
             "pillars": config.PILLARS,
+            "live_pillars": df.attrs.get("live", []),
+            "benchmarks": {p: [{"indicator": c, "best": b[0] if b else None, "worst": b[1] if b else None,
+                                "method": "fixed benchmark" if b else "percentile"} for c, _, _, b in inds]
+                           for p, inds in config.INDICATORS.items()},
             "town_count": len(out),
             "review_count": len(review),
         },
@@ -157,6 +165,9 @@ def export(payload: dict, review: list[dict]) -> None:
     config.PROCESSED.mkdir(parents=True, exist_ok=True)
     (config.SITE_DATA / "towns.json").write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False))
     pd.DataFrame(review).to_csv(config.REVIEW_QUEUE_FILE, index=False)
+    from . import pages
+    n = pages.build_all()
+    print(f"pages: wrote {n} crawlable URLs and sitemap.xml")
 
 
 def previous_payload() -> dict | None:

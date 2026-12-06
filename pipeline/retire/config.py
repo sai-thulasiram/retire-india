@@ -70,38 +70,46 @@ AIR_PROFILE_YEARS = 3          # monthly profile averages the last 3 years
 AIR_MIN_DAYS = 200             # fewer reporting days in the window -> no air score
 AIR_BAD_THRESHOLD = 200        # AQI > 200 = "Poor" or worse on the CPCB scale
 
-# --- Pillar indicator weights (inside each pillar) -----------------------------
+# --- Pillar indicators ---------------------------------------------------------
+# (column, direction, weight, benchmark)
 # direction: -1 = lower is better, +1 = higher is better
+# benchmark: (best, worst) values on a fixed scale -> score 100 at best, 0 at worst, linear between.
+#   Fixed benchmarks keep a town's score stable when other towns are added.
+#   None = no recognised standard exists, so the indicator is ranked against the other towns (percentile).
 INDICATORS = {
     "air": [
-        ("mean_aqi", -1, 0.5),
-        ("bad_days", -1, 0.3),
-        ("worst_month_aqi", -1, 0.2),
+        ("mean_aqi", -1, 0.5, (30, 200)),          # CPCB scale: <=50 good, 101-200 moderate
+        ("bad_days", -1, 0.3, (0, 120)),           # days/yr above AQI 200 ("Poor" or worse)
+        ("worst_month_aqi", -1, 0.2, (50, 300)),
+    ],
+    "safety": [                                    # no national benchmark for district crime rates
+        ("violent_rate", -1, 0.6, None),
+        ("property_rate", -1, 0.4, None),
     ],
     "crowding": [
-        ("log_population", -1, 1.0),
-    ],
-    "safety": [
-        ("violent_rate", -1, 0.6),   # murder + rape + kidnapping + robbery per lakh, district
-        ("property_rate", -1, 0.4),  # theft + burglary per lakh, district
-    ],
-    "climate": [
-        ("hot_days", -1, 0.4),          # days/yr with max temp >= 38 C
-        ("heat_stress_days", -1, 0.4),  # days/yr with feels-like max >= 40 C (humid heat)
-        ("cold_nights", -1, 0.2),       # nights/yr with min temp <= 8 C
+        ("log_population", -1, 1.0, (5.0, 6.7)),   # 1 lakh people -> 100, 50 lakh -> 0 (log10 scale)
     ],
     "healthcare": [
-        ("hospitals_15km", +1, 0.4),
-        ("hospitals_30km", +1, 0.3),
-        ("hospital_nearest_km", -1, 0.3),
+        ("hospitals_15km", +1, 0.4, (30, 0)),
+        ("hospitals_30km", +1, 0.3, (60, 0)),
+        ("hospital_nearest_km", -1, 0.3, (2, 30)),
     ],
     "airport": [
-        ("airport_km", -1, 0.7),        # nearest airport with scheduled flights, straight line
-        ("major_airport_km", -1, 0.3),  # nearest large (hub) airport
+        ("airport_km", -1, 0.7, (20, 200)),        # nearest airport with scheduled flights, straight line
+        ("major_airport_km", -1, 0.3, (50, 400)),
+    ],
+    "climate": [
+        ("hot_days", -1, 0.4, (0, 90)),            # days/yr at 38 C or hotter
+        ("heat_stress_days", -1, 0.4, (0, 120)),   # days/yr feeling like 40 C or more
+        ("cold_nights", -1, 0.2, (5, 90)),         # nights/yr at 8 C or colder
     ],
     "cost": [
-        ("budget_mid", -1, 1.0),
+        ("budget_mid", -1, 1.0, (25000, 150000)),  # monthly INR for a retired couple
     ],
 }
+
+# A pillar counts as "live" once at least this share of towns has it. Only towns with every
+# live pillar are ranked; the rest are listed separately as incomplete (never ranked on less evidence).
+LIVE_PILLAR_SHARE = 0.5
 
 PILLARS = ["air", "safety", "healthcare", "airport", "crowding", "cost", "climate"]

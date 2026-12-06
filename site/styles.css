@@ -67,7 +67,10 @@ fieldset{border:0;padding:0;margin:0}
 .list li{border-bottom:1px solid var(--line)}
 .row{display:grid;grid-template-columns:1.8rem minmax(0,1fr) auto;gap:.6rem;align-items:center;width:100%;min-height:54px;padding:.45rem .3rem;
   background:none;border:0;color:inherit;text-align:left;font:inherit;cursor:pointer;border-radius:8px}
+.row{text-decoration:none}
 .row:hover,.row.hot{background:var(--card)}
+.score.na{color:var(--muted);font-weight:500}
+.listsep{list-style:none;padding:1rem .3rem .4rem;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line)}
 .rank{font-size:.8rem;color:var(--muted);text-align:right}
 .row strong{display:block;font-weight:600;font-size:.95rem}.row small{color:var(--muted);font-size:.78rem}
 .score{font-weight:700;font-size:1.05rem;color:var(--teal);min-width:2.4ch;text-align:right}

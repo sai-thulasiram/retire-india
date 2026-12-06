@@ -15,11 +15,22 @@ def test_pct_higher_is_better():
     assert p.iloc[2] == 100 and p.iloc[0] < p.iloc[1]
 
 
-def test_overall_ignores_missing_pillars():
-    df = pd.DataFrame({"air": [80, 40], "crowding": [60, None], "climate": [None, None],
-                       "healthcare": [None, None], "cost": [None, None]})
+def test_missing_data_is_never_ranked():
+    # The reviewer's case: town A has only a great air score, town B has everything.
+    df = pd.DataFrame({"air": [90, 85, 70], "safety": [None, 75, 60], "airport": [None, 70, 50],
+                       "crowding": [None, 80, 40], "healthcare": [None, None, None]})
     o = score.overall(df)
-    assert o.iloc[0] == 70 and o.iloc[1] == 40
+    assert pd.isna(o.iloc[0])                       # A is not ranked, not 90
+    assert o.iloc[1] == 78 and o.iloc[2] == 55      # complete towns: mean of the 4 live pillars
+    assert list(score.coverage(df).round(2)) == [0.25, 1.0, 1.0]
+    assert score.live_pillars(df) == ["air", "safety", "airport", "crowding"]  # healthcare not live yet
+
+
+def test_benchmarks_are_fixed_not_relative():
+    s = pd.Series([30.0, 115.0, 200.0, 400.0])
+    assert list(score.bench(s, 30, 200)) == [100, 50, 0, 0]
+    # adding towns does not change an existing town's benchmark score
+    assert score.bench(pd.Series([115.0]), 30, 200).iloc[0] == 50
 
 
 def test_norm_and_slug():

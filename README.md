@@ -15,7 +15,8 @@ pipeline/            Python data pipeline (deterministic scoring + LangGraph orc
     climate.py       Open-Meteo ERA5 history -> hot days, muggy days, cold nights   (run locally)
     healthcare.py    OSM hospitals within 15/30 km via Overpass                    (run locally)
     cost.py          Monthly budget from data/manual/cost_inputs.csv (human-collected)
-    score.py         Percentile scoring; no LLM anywhere in scoring
+    score.py         Fixed-benchmark scoring (percentile only for crime); coverage rule; no LLM
+    pages.py         Static crawlable pages: /town/<id>/, /state/<id>/, /towns/, sitemap.xml
     build.py         ingest -> resolve -> compute -> validate -> export
     graph.py         Same steps as a LangGraph StateGraph with a human-review interrupt
   data/manual/       town_overrides.csv (HITL fixes), cost_inputs.csv, cpcb_city_state.csv
