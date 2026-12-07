@@ -60,3 +60,10 @@ def test_healthcare_reads_committed_summary(tmp_path, monkeypatch):
     monkeypatch.setattr(healthcare, "DERIVED", f)
     out = healthcare.indicators(pd.DataFrame({"id": ["mysuru", "other"]}))
     assert list(out.index) == ["mysuru"] and out.loc["mysuru", "health_as_of"] == "2026-12-06"
+
+
+def test_tiles_cover_india_without_gaps():
+    t = healthcare.tiles()
+    assert t[0][:2] == (6.0, 68.0) and max(x[2] for x in t) == 37.5 and max(x[3] for x in t) == 98.5
+    area = sum((n - s) * (e - w) for s, w, n, e in t)
+    assert abs(area - (37.5 - 6.0) * (98.5 - 68.0)) < 1e-9

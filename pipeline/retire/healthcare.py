@@ -22,24 +22,38 @@ import requests
 
 from . import config
 
-ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+# Several public Overpass mirrors; requests rotate through them so one busy server is not fatal.
+ENDPOINTS = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+]
 UA = {"User-Agent": "retirewhere.in data pipeline (github.com/sai-thulasiram/retire-india)"}
 DERIVED = config.DATA / "derived" / "healthcare.json"
 RAW = config.HEALTH_DIR / "india_hospitals.json"
 
-INDIA_QUERY = """
-[out:json][timeout:300][maxsize:536870912];
-area["ISO3166-1"="IN"][admin_level=2]->.in;
-( nwr["amenity"="hospital"](area.in); nwr["healthcare"="hospital"](area.in); );
-out center tags;
-"""
-# Fallback: four boxes covering India (south, east, west, north), smaller answers per request.
-BOXES = [(6.0, 68.0, 20.0, 98.5), (20.0, 82.0, 29.5, 98.5), (20.0, 68.0, 29.5, 82.0), (29.5, 68.0, 37.5, 98.5)]
-BOX_QUERY = """
-[out:json][timeout:180];
+# One India-wide request is too large for the public servers (HTTP 502), so India's bounding
+# box is split into 5-degree tiles; each tile is a small, fast query. Sea-only tiles return empty.
+TILE_DEG = 5.0
+INDIA_BBOX = (6.0, 68.0, 37.5, 98.5)  # south, west, north, east
+TILE_QUERY = """
+[out:json][timeout:120];
 ( nwr["amenity"="hospital"]({s},{w},{n},{e}); nwr["healthcare"="hospital"]({s},{w},{n},{e}); );
 out center tags;
 """
+
+
+def tiles(bbox=INDIA_BBOX, step=TILE_DEG) -> list[tuple[float, float, float, float]]:
+    s0, w0, n0, e0 = bbox
+    out, lat = [], s0
+    while lat < n0:
+        lon = w0
+        while lon < e0:
+            out.append((lat, lon, min(lat + step, n0), min(lon + step, e0)))
+            lon += step
+        lat += step
+    return out
 
 
 def haversine_km(a_lat, a_lon, b_lat, b_lon) -> float:
@@ -50,19 +64,19 @@ def haversine_km(a_lat, a_lon, b_lat, b_lon) -> float:
     return 2 * r * math.asin(math.sqrt(h))
 
 
-def _post(query: str, tries: int = 4) -> list[dict]:
+def _post(query: str, tries: int = 6, start: int = 0) -> list[dict]:
     last = None
     for attempt in range(tries):
-        url = ENDPOINTS[attempt % len(ENDPOINTS)]
+        url = ENDPOINTS[(start + attempt) % len(ENDPOINTS)]
         try:
             r = requests.post(url, data={"data": query}, headers=UA, timeout=330)
             if r.status_code == 200 and r.text.lstrip().startswith("{"):
                 return r.json().get("elements", [])
-            last = f"HTTP {r.status_code}"
+            last = f"HTTP {r.status_code}: {r.text[:120].strip()!r}"
         except requests.RequestException as e:
             last = str(e)
         print(f"healthcare: {url} attempt {attempt + 1} failed ({last}); retrying")
-        time.sleep(30 * (attempt + 1))
+        time.sleep(min(15 * (attempt + 1), 60))
     raise RuntimeError(f"Overpass failed: {last}")
 
 
@@ -83,15 +97,16 @@ def hospitals_from(elements: list[dict]) -> list[dict]:
 
 
 def fetch_all(towns: pd.DataFrame | None = None) -> None:
-    """Download all hospitals in India (one request, or four boxes), then summarise per town."""
-    try:
-        elements = _post(INDIA_QUERY, tries=2)
-    except RuntimeError as e:
-        print(f"healthcare: India-wide query failed ({e}); trying four regional boxes")
-        elements = []
-        for s, w, n, e_ in BOXES:
-            elements += _post(BOX_QUERY.format(s=s, w=w, n=n, e=e_))
-            time.sleep(10)
+    """Download all hospitals in India tile by tile, then summarise per town.
+
+    Every tile must succeed: a missing tile would undercount hospitals for the towns in it,
+    so on any failure the previous committed summary is kept unchanged."""
+    elements, grid = [], tiles()
+    for i, (s, w, n, e) in enumerate(grid):
+        got = _post(TILE_QUERY.format(s=s, w=w, n=n, e=e), start=i)
+        elements += got
+        print(f"healthcare: tile {i + 1}/{len(grid)} ({s},{w})-({n},{e}): {len(got)} elements")
+        time.sleep(3)
     hosp = hospitals_from(elements)
     if len(hosp) < 1000:  # India has tens of thousands mapped; fewer means a truncated answer
         raise RuntimeError(f"only {len(hosp)} hospitals returned; refusing to overwrite data")
