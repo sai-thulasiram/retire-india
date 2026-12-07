@@ -15,7 +15,8 @@ def test_pct_higher_is_better():
     assert p.iloc[2] == 100 and p.iloc[0] < p.iloc[1]
 
 
-def test_missing_data_is_never_ranked():
+def test_missing_data_is_never_ranked(monkeypatch):
+    monkeypatch.setattr(score.config, "LIVE_PILLAR_SHARE", 0.5)  # 3-town example: 2 of 3 counts as live
     # The reviewer's case: town A has only a great air score, town B has everything.
     df = pd.DataFrame({"air": [90, 85, 70], "safety": [None, 75, 60], "airport": [None, 70, 50],
                        "crowding": [None, 80, 40], "healthcare": [None, None, None]})
@@ -68,3 +69,10 @@ def test_full_build_on_real_data():
     assert p["meta"]["town_count"] > 150
     ids = [t["id"] for t in p["towns"]]
     assert len(ids) == len(set(ids))
+
+
+def test_half_collected_pillar_does_not_unrank_towns():
+    # Climate arrives over two nights; at 60% coverage it must not push 40% of towns out of the ranking.
+    df = pd.DataFrame({"air": [80, 70, 60, 50, 40], "climate": [90, 90, 90, None, None]})
+    assert score.live_pillars(df) == ["air"]
+    assert score.overall(df).notna().all()

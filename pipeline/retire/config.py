@@ -114,6 +114,6 @@ INDICATORS = {
 
 # A pillar counts as "live" once at least this share of towns has it. Only towns with every
 # live pillar are ranked; the rest are listed separately as incomplete (never ranked on less evidence).
-LIVE_PILLAR_SHARE = 0.5
+LIVE_PILLAR_SHARE = 0.9  # a pillar counts in rankings once 90% of towns have it, so a half-finished collection never unranks towns
 
 PILLARS = ["air", "safety", "healthcare", "airport", "crowding", "cost", "climate"]
