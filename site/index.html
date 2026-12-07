@@ -7,7 +7,7 @@
 <meta name="description" content="Compare Indian towns for retirement on measured air quality, registered crime and town size. Set your own priorities and see every source.">
 <link rel="canonical" href="https://retirewhere.in/">
 <meta property="og:title" content="RetireWhere: where to retire in India">
-<meta property="og:description" content="228 Indian towns ranked on measured air quality, registered crime and town size, with every source shown.">
+<meta property="og:description" content="Indian towns ranked on measured air quality, registered crime, airport distance and town size, with every source shown.">
 <meta property="og:url" content="https://retirewhere.in/">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#3ea3a6">
@@ -42,7 +42,7 @@
       <button class="handle" id="sheetToggle" type="button" aria-controls="panel" aria-expanded="false">
         <span class="grip" aria-hidden="true"></span><span id="sheetLabel">Show the ranked list</span>
       </button>
-      <p class="eyebrow">228 towns · measured data</p>
+      <p class="eyebrow">Measured data, every source shown</p>
       <h1 id="findTitle">Where could you retire well?</h1>
       <p class="lead">Ranked on measured air quality, registered crime, airport distance and town size. More data is coming; gaps are never filled with guesses.</p>
 
@@ -114,6 +114,8 @@
       <h2>Known limits</h2>
       <ul>
         <li>Most towns have one government air monitor, so a town average can miss a polluted or clean neighbourhood.</li>
+        <li>Towns appear only if their monitor has at least 6 months of readings in a 12-month window within the last 4 years. Where that window is not the latest 12 months, the town shows "older readings" with the dates. Monitors at industrial sites and in neighbourhoods of a larger city are left out; the list and reasons are in the project's <code>excluded_monitors.csv</code>.</li>
+        <li>Many hill stations and Goa have no government air monitor, so they are not listed yet.</li>
         <li>Crime figures are cases registered by police in the town's district, not the town alone. Places where people report readily and police register every complaint can look worse than places where crime goes unreported.</li>
         <li>Crime rates use Census 2011 district population, the latest district census, so fast-growing districts look worse than they are. Districts formed after 2011 show no rate yet.</li>
         <li>Airport and hospital distances are straight lines from the town centre; road distances are longer, especially in hills.</li>

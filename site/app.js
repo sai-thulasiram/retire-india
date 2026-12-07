@@ -3,7 +3,7 @@
 const REPO = 'https://github.com/sai-thulasiram/retire-india';
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const PILLARS = {
-  air:        {label:'Clean air',          what:'Average AQI, days a year above 200 ("Poor" or worse) and the worst month, from CPCB daily bulletins over the latest 12 months.'},
+  air:        {label:'Clean air',          what:'Average AQI, days a year above 200 ("Poor" or worse) and the worst month, from CPCB daily bulletins. A town needs at least 6 months of readings within a 12-month window. Normally that is the latest 12 months; for monitors that report patchily or have stopped, it is their most recent well-covered year (within the last 4 years), shown with its dates.'},
   safety:     {label:'Safety',             what:'Police-registered crime per lakh people in the town\'s district, NCRB 2023 and 2024: violent crime (murder, rape, kidnapping, robbery) and property crime (theft, burglary). Census 2011 population base.'},
   crowding:   {label:'Less crowded',       what:'Interim: city population from GeoNames (smaller scores higher). Will be replaced by satellite population density.'},
   healthcare: {label:'Healthcare nearby',  what:'Hospitals mapped in OpenStreetMap within 15 km and 30 km of the town centre, and the distance to the nearest one. OpenStreetMap coverage varies by town; accreditation (NABH) and PM-JAY lists come next.'},
@@ -69,7 +69,7 @@ function renderList(){
   $('#count').textContent = `${ranked.length} ranked towns match` + (partial.length ? ` · ${partial.length} with missing data listed below` : '');
   const row = ({t,o}, i) => `<li><a class="row" data-id="${esc(t.id)}" href="/town/${esc(t.id)}/">
       <span class="rank">${o != null ? i+1 : ''}</span>
-      <span><strong>${esc(t.name)}</strong><small>${esc(t.state||'State not confirmed')} · AQI ${fmt(t.pillars.air.mean_aqi)}${t.pillars.airport ? ' · airport ' + fmt(t.pillars.airport.km) + ' km' : ''}${o == null ? ' · missing ' + esc(missingLive(t).map(p => PILLARS[p].label.toLowerCase()).join(', ')) : ''}</small></span>
+      <span><strong>${esc(t.name)}</strong><small>${esc(t.state||'State not confirmed')} · AQI ${fmt(t.pillars.air.mean_aqi)}${t.pillars.air.stale ? ' (to ' + esc((t.pillars.air.window_end||'').slice(0,7)) + ')' : ''}${t.pillars.airport ? ' · airport ' + fmt(t.pillars.airport.km) + ' km' : ''}${o == null ? ' · missing ' + esc(missingLive(t).map(p => PILLARS[p].label.toLowerCase()).join(', ')) : ''}</small></span>
       <span class="score ${o == null ? 'na' : ''}" aria-label="${o == null ? 'Not ranked: missing data' : 'Score ' + o}">${o ?? '–'}</span></a></li>`;
   $('#list').innerHTML = (ranked.map(row).join('')
     || '<li class="muted" style="padding:1rem 0">No ranked town meets every must-have. Try relaxing the AQI limit, airport distance or town size.</li>')

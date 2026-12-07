@@ -65,9 +65,13 @@ SOURCES = {
 }
 
 # --- Air pillar ----------------------------------------------------------------
-AIR_WINDOW_DAYS = 365          # indicators use the latest 12 months in the data
-AIR_PROFILE_YEARS = 3          # monthly profile averages the last 3 years
-AIR_MIN_DAYS = 200             # fewer reporting days in the window -> no air score
+AIR_WINDOW_DAYS = 365          # indicators use a town's latest 12 months of readings
+AIR_PROFILE_YEARS = 3          # monthly profile averages the 3 years up to the town's last reading
+AIR_MIN_DAYS = 180             # at least 6 months of readings in that 12-month window, or no air score
+AIR_STALE_DAYS = 60            # window ending this long before the newest bulletin -> flagged "older readings"
+AIR_MAX_AGE_YEARS = 4          # ignore windows that ended more than 4 years before the newest bulletin
+EXCLUDED_MONITORS_FILE = MANUAL / "excluded_monitors.csv"   # industrial sites, city neighbourhoods
+MONITOR_MERGES_FILE = MANUAL / "monitor_merges.csv"         # several monitors -> one town
 AIR_BAD_THRESHOLD = 200        # AQI > 200 = "Poor" or worse on the CPCB scale
 
 # --- Pillar indicators ---------------------------------------------------------

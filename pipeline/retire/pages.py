@@ -82,6 +82,8 @@ def notes(t, med):
     P, good, watch = t["pillars"], [], []
     a = P["air"]
     if a["mean_aqi"] is not None:
+        if a.get("stale"):
+            watch.append(f"Air readings here end {a.get('window_end')}: the monitor has reported patchily or stopped, so newer conditions may differ.")
         if a["mean_aqi"] <= 60:
             good.append(f"Clean air for most of the year: average AQI {num(a['mean_aqi'])} ({cat(a['mean_aqi'])[2]}).")
         if a["bad_days"] is not None and a["bad_days"] <= 3:
@@ -247,8 +249,8 @@ def town_page(t, towns, meta, med):
         ("Days a year above AQI 200", num(a['bad_days'])),
         ("Worst month (3-year average)", f"{MONTHS[int(a['worst_month'])-1] if a.get('worst_month') else '–'}, AQI {num(a['worst_month_aqi'])}"),
         ("Days with a reading", f"{num(a['coverage_days'])} of 365"),
-        ("Period", f"{e(meta['air']['window_start'])} to {e(meta['air']['window_end'])}")])}
-<p class="note">Source: <a href="{e(meta['sources']['air']['url'])}">{e(meta['sources']['air']['name'])}</a>. Most towns have one monitor.</p></div>
+        ("Period", f"{e(a.get('window_start') or meta['air']['window_start'])} to {e(a.get('window_end') or meta['air']['window_end'])}" + (" <span class='tag'>older readings</span>" if a.get('stale') else ""))])}
+<p class="note">Source: <a href="{e(meta['sources']['air']['url'])}">{e(meta['sources']['air']['name'])}</a>. Most towns have one monitor.{" This monitor has reported patchily or stopped recently, so these are its latest 12 months with at least 6 months of readings." if a.get('stale') else ""}</p></div>
 <div class="card"><h3 style="margin:0">Average AQI by month</h3>{aqi_svg(a['monthly'] or [None]*12)}</div></div>"""
 
     s = P.get("safety")
@@ -361,7 +363,7 @@ def index_page(towns, meta):
             '<h2>All ranked towns</h2>' + town_table(rows, live))
     if partial:
         body += '<h2>Not enough data to rank yet</h2><div class="chips">' + "".join(f'<a class="chip" href="/town/{e(t["id"])}/">{e(t["name"])}</a>' for t in partial) + "</div>"
-    return shell("Best places to retire in India: 228 towns compared | RetireWhere",
+    return shell(f"Best places to retire in India: {len(towns)} towns compared | RetireWhere",
                  "Every Indian town on RetireWhere, ranked for retirement on measured data, with state guides.", "/towns/", body)
 
 
@@ -369,11 +371,10 @@ def build_all() -> int:
     data = json.loads((config.SITE_DATA / "towns.json").read_text())
     towns, meta = data["towns"], data["meta"]
     med = medians(towns)
-    for d in ("town", "state", "towns"):
-        p = SITE / d
-        if p.exists():
-            for f in p.rglob("index.html"):
-                f.unlink()
+    import shutil
+    for d in ("town", "state", "towns"):   # regenerate from scratch so renamed or removed towns leave nothing behind
+        if (SITE / d).exists():
+            shutil.rmtree(SITE / d)
     urls = ["/", "/towns/"]
     for t in towns:
         p = SITE / "town" / t["id"]

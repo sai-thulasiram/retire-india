@@ -103,9 +103,10 @@ def resolve(cpcb_names: list[str], cities: list[dict] | None = None):
     for raw in sorted(set(cpcb_names)):
         if overrides is not None and raw in overrides.index:
             o = overrides.loc[raw]
+            pop = o.get("population")
             towns.append(Town(slug(o["name"] if isinstance(o["name"], str) else raw), o["name"], raw,
                               o.get("state"), float(o["lat"]), float(o["lon"]),
-                              int(o.get("population") or 0), -1, "override"))
+                              int(pop) if pd.notna(pop) else 0, -1, "override"))
             continue
         base, hint = split_hint(raw)
         if hint:

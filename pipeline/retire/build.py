@@ -93,10 +93,12 @@ def to_json(df: pd.DataFrame, air_meta: dict, review: list[dict]) -> dict:
                 "mean_aqi": _clean(g("mean_aqi")), "bad_days": _clean(g("bad_days")),
                 "worst_month": _clean(g("worst_month")), "worst_month_aqi": _clean(g("worst_month_aqi")),
                 "coverage_days": _clean(g("coverage_days")), "monthly": _list(g("monthly")),
+                "window_start": _clean(g("air_window_start")), "window_end": _clean(g("air_window_end")),
+                "stale": bool(_clean(g("air_stale")) or False),
             },
             "crowding": {
                 "score": _clean(g("score_crowding")), "method": "interim",
-                "population": _clean(g("population")),
+                "population": _clean(g("population")) or None,
             },
             "safety": None, "healthcare": None, "airport": None, "climate": None, "cost": None,
         }

@@ -8,6 +8,7 @@ Akola,467,Akola,Maharashtra
 Alwar,87,Alwar,Rajasthan
 Amaravati,506,Guntur,Andhra Pradesh
 Ambala,58,Ambala,Haryana
+Ambernath,497,Thane,Maharashtra
 Amravati,468,Amravati,Maharashtra
 Amritsar,27,Amritsar,Punjab
 Anantapur,502,Ananthapuramu,Andhra Pradesh
@@ -17,6 +18,8 @@ Araria,188,Araria,Bihar
 Ariyalur,610,Ariyalur,Tamil Nadu
 Arrah,193,Bhojpur,Bihar
 Asansol,704,Paschim Bardhaman,West Bengal
+Aurangabad (Bihar),189,Aurangabad,Bihar
+Aurangabad (Maharashtra),469,Chhatrapati Sambhajinagar,Maharashtra
 Baddi,25,Solan,Himachal Pradesh
 Badlapur,497,Thane,Maharashtra
 Bagalkot,524,Bagalkote,Karnataka
@@ -58,6 +61,7 @@ Chandigarh,44,Chandigarh,Chandigarh
 Charkhi Dadri,701,Charkhi Dadri,Haryana
 Chengalpattu,730,Chengalpattu,Tamil Nadu
 Chennai,568,Chennai,Tamil Nadu
+Chikkaballapur,630,Chikkaballapura,Karnataka
 Chittoor,503,Chittoor,Andhra Pradesh
 Chittorgarh,95,Chittorgarh,Rajasthan
 Churu,96,Churu,Rajasthan
@@ -67,11 +71,13 @@ Cuttack,350,Cuttack,Odisha
 Damoh,400,Damoh,Madhya Pradesh
 Darbhanga,195,Darbhanga,Bihar
 Dausa,97,Dausa,Rajasthan
+Davanagere,535,Davanagere,Karnataka
 Dehradun,49,Dehradun,Uttarakhand
 Delhi,795,Old Delhi,Delhi
 Dewas,402,Dewas,Madhya Pradesh
 Dhanbad,325,Dhanbad,Jharkhand
 Dharuhera,72,Rewari,Haryana
+Dharwad,536,Dharwad,Karnataka
 Dhule,474,Dhule,Maharashtra
 Dindigul,572,Dindigul,Tamil Nadu
 Dungarpur,99,Dungarpur,Rajasthan
@@ -87,6 +93,7 @@ Gandhinagar,446,Gandhinagar,Gujarat
 Gangtok,225,Gangtok,Sikkim
 Gaya,196,Gaya,Bihar
 Ghaziabad,145,Ghaziabad,Uttar Pradesh
+Gorakhpur,148,Gorakhpur,Uttar Pradesh
 Greater Noida,144,Gautam Buddha Nagar,Uttar Pradesh
 Guntur,506,Guntur,Andhra Pradesh
 Gurugram,62,Gurugram,Haryana
@@ -112,6 +119,7 @@ Jaisalmer,103,Jaisalmer,Rajasthan
 Jalandhar,34,Jalandhar,Punjab
 Jalgaon,478,Jalgaon,Maharashtra
 Jalna,479,Jalna,Maharashtra
+Jalore,104,Jalore,Rajasthan
 Jhalawar,105,Jhalawar,Rajasthan
 Jhansi,153,Jhansi,Uttar Pradesh
 Jharsuguda,357,Jharsuguda,Odisha
@@ -131,11 +139,13 @@ Karur,576,Karur,Tamil Nadu
 Karwar,550,Uttara Kannada,Karnataka
 Kashipur,56,Udham Singh Nagar,Uttarakhand
 Katihar,201,Katihar,Bihar
+Khairthal,770,Khairthal Tijara,Rajasthan
 Khanna,36,Ludhiana,Punjab
 Khurja,134,Bulandshahr,Uttar Pradesh
 Kishanganj,203,Kishanganj,Bihar
 Kochi,555,Ernakulam,Kerala
 Kohima,245,Kohima,Nagaland
+Kolar,542,Kolar,Karnataka
 Kolhapur,480,Kolhapur,Maharashtra
 Kolkata,315,Kolkata,West Bengal
 Kollam,559,Kollam,Kerala
@@ -144,8 +154,10 @@ Korba,383,Korba,Chhattisgarh
 Kota,109,Kota,Rajasthan
 Kozhikode,561,Kozhikode,Kerala
 Kurnool,511,Kurnool,Andhra Pradesh
+Kurukshetra,68,Kurukshetra,Haryana
 Latur,481,Latur,Maharashtra
 Leh,9,Leh Ladakh,Ladakh
+Loni,145,Ghaziabad,Uttar Pradesh
 Lucknow,162,Lucknow,Uttar Pradesh
 Ludhiana,36,Ludhiana,Punjab
 Machilipatnam,510,Krishna,Andhra Pradesh
@@ -155,10 +167,12 @@ Madurai,578,Madurai,Tamil Nadu
 Mahad,491,Raigad,Maharashtra
 Maihar,784,Maihar,Madhya Pradesh
 Malegaon,487,Nashik,Maharashtra
+Mandi Gobindgarh,30,Fatehgarh Sahib,Punjab
 Mandideep,421,Raisen,Madhya Pradesh
 Manesar,62,Gurugram,Haryana
 Mathura,167,Mathura,Uttar Pradesh
 Meerut,169,Meerut,Uttar Pradesh
+Modinagar,145,Ghaziabad,Uttar Pradesh
 Moradabad,171,Moradabad,Uttar Pradesh
 Mumbai,483,Mumbai Suburban,Maharashtra
 Munger,207,Munger,Bihar
@@ -204,12 +218,14 @@ Rajamahendravaram,505,East Godavari,Andhra Pradesh
 Rajgir,209,Nalanda,Bihar
 Rajkot,457,Rajkot,Gujarat
 Rajsamand,112,Rajsamand,Rajasthan
+Ramanagara,631,Bengaluru South,Karnataka
 Ramanathapuram,583,Ramanathapuram,Tamil Nadu
 Ranipet,731,Ranipet,Tamil Nadu
 Ratlam,423,Ratlam,Madhya Pradesh
 Rishikesh,49,Dehradun,Uttarakhand
 Rohtak,73,Rohtak,Haryana
 Rourkela,373,Sundargarh,Odisha
+Sagar,425,Sagar,Madhya Pradesh
 Saharsa,216,Saharsa,Bihar
 Salem,584,Salem,Tamil Nadu
 Samastipur,217,Samastipur,Bihar
@@ -228,6 +244,7 @@ Singrauli,638,Singrauli,Madhya Pradesh
 Sirohi,115,Sirohi,Rajasthan
 Sirsa,74,Sirsa,Haryana
 Sitamarhi,221,Sitamarhi,Bihar
+Sivasagar,300,Sivasagar,Assam
 Siwan,222,Siwan,Bihar
 Sonipat,75,Sonipat,Haryana
 Sri Ganganagar,100,Ganganagar,Rajasthan
@@ -256,6 +273,7 @@ Vellore,595,Vellore,Tamil Nadu
 Vijayapura,530,Vijayapura,Karnataka
 Vijayawada,749,NTR,Andhra Pradesh
 Virar,665,Palghar,Maharashtra
+Virudhunagar,597,Virudhunagar,Tamil Nadu
 Visakhapatnam,520,Visakhapatnam,Andhra Pradesh
 Vrindavan,167,Mathura,Uttar Pradesh
 Yadgir,635,Yadgir,Karnataka
