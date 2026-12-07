@@ -37,6 +37,10 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
 
+      # The rebuild needs the AQI archive (not stored in the repo); fetch it first.
+      - name: Air quality archive
+        run: python -m retire fetch-air
+
       - name: Hospitals (OpenStreetMap, all India in one request)
         if: (github.event_name == 'workflow_dispatch' && inputs.healthcare) || github.event_name == 'schedule'
         timeout-minutes: 25
@@ -54,15 +58,20 @@ jobs:
         run: python -m retire fetch-climate
 
       - name: Rebuild town data
+        id: rebuild
+        continue-on-error: true
         run: python -m retire build
 
+      # Always save what was collected, even if the rebuild failed: downloads take hours.
       - name: Commit and deploy if anything changed
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ../site/data/towns.json data/derived/ data/processed/review_queue.csv
+          git add data/derived/
+          if [ "${{ steps.rebuild.outcome }}" = "success" ]; then git add -A ../site data/processed/review_queue.csv; fi
           if git diff --cached --quiet; then echo "No data changes"; exit 0; fi
           git commit -m "Collect data $(date -u +%F)"
           git pull --rebase -q origin main
