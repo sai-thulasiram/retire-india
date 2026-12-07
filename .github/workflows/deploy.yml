@@ -52,7 +52,9 @@ jobs:
           fi
           [ -n "$UMAMI_WEBSITE_ID" ] && tags="$tags<script defer src=\"https://cloud.umami.is/script.js\" data-website-id=\"$UMAMI_WEBSITE_ID\"></script>"
           [ -n "$CF_BEACON_TOKEN" ] && tags="$tags<script defer src=\"https://static.cloudflareinsights.com/beacon.min.js\" data-cf-beacon='{\"token\":\"$CF_BEACON_TOKEN\"}'></script>"
-          [ -n "$tags" ] && sed -i "s#</head>#$tags</head>#" index.html || true
+          # every page: the map homepage and all generated town, state and index pages
+          if [ -n "$tags" ]; then find . -name '*.html' -print0 | xargs -0 sed -i "s#</head>#$tags</head>#"; fi
+          echo "analytics tags added to $(grep -rl 'googletagmanager\|umami\|cloudflareinsights' --include='*.html' . | wc -l) pages"
 
       - name: Save refreshed data
         if: steps.collect.outcome == 'success'
