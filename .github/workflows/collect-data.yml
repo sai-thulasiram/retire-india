@@ -49,7 +49,7 @@ jobs:
           if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%d)" != "01" ] && [ -f data/derived/healthcare.json ]; then
             echo "Hospitals are refreshed on the 1st of each month; skipping"; exit 0
           fi
-          sudo apt-get install -y -q osmium-tool >/dev/null
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q osmium-tool >/dev/null
           python -m retire fetch-healthcare
 
       - name: Climate (Open-Meteo, resumable)
