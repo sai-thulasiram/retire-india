@@ -67,3 +67,14 @@ def test_tiles_cover_india_without_gaps():
     assert t[0][:2] == (6.0, 68.0) and max(x[2] for x in t) == 37.5 and max(x[3] for x in t) == 98.5
     area = sum((n - s) * (e - w) for s, w, n, e in t)
     assert abs(area - (37.5 - 6.0) * (98.5 - 68.0)) < 1e-9
+
+
+def test_hospitals_from_osmium_export():
+    lines = [
+        '{"type":"Feature","geometry":{"type":"Point","coordinates":[76.64,12.30]},"properties":{"amenity":"hospital","name":"A"}}',
+        '\x1e{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[76.0,12.0],[76.2,12.0],[76.2,12.2],[76.0,12.2]]]},"properties":{"healthcare":"hospital","emergency":"yes"}}',
+        "",
+    ]
+    h = healthcare.hospitals_from_geojsonseq(lines)
+    assert h[0] == {"lat": 12.3, "lon": 76.64, "name": "A", "emergency": None}
+    assert (h[1]["lat"], h[1]["lon"], h[1]["emergency"]) == (12.1, 76.1, "yes")

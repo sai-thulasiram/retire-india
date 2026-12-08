@@ -96,18 +96,78 @@ def hospitals_from(elements: list[dict]) -> list[dict]:
     return out
 
 
-def fetch_all(towns: pd.DataFrame | None = None) -> None:
-    """Download all hospitals in India tile by tile, then summarise per town.
+GEOFABRIK_URL = "https://download.geofabrik.de/asia/india-latest.osm.pbf"
 
-    Every tile must succeed: a missing tile would undercount hospitals for the towns in it,
-    so on any failure the previous committed summary is kept unchanged."""
+
+def hospitals_from_geojsonseq(lines) -> list[dict]:
+    """Parse `osmium export -f geojsonseq` output: points, or the centre of a building outline."""
+    out, seen = [], set()
+    for line in lines:
+        line = line.strip().lstrip("\x1e")
+        if not line:
+            continue
+        f = json.loads(line)
+        if f.get("id") is not None:
+            if f["id"] in seen:
+                continue
+            seen.add(f["id"])
+        g, tags = f.get("geometry") or {}, f.get("properties") or {}
+        c = g.get("coordinates")
+        if not c:
+            continue
+        if g["type"] == "Point":
+            pts = [c]
+        elif g["type"] == "LineString":
+            pts = c
+        elif g["type"] == "Polygon":
+            pts = c[0]
+        elif g["type"] == "MultiPolygon":
+            pts = c[0][0]
+        else:
+            continue
+        if len(pts) > 1 and pts[0] == pts[-1]:
+            pts = pts[:-1]  # closed ring repeats its first point
+        lon = sum(p[0] for p in pts) / len(pts)
+        lat = sum(p[1] for p in pts) / len(pts)
+        out.append({"lat": round(lat, 5), "lon": round(lon, 5), "name": tags.get("name"),
+                    "emergency": tags.get("emergency")})
+    return out
+
+
+def _from_geofabrik() -> list[dict]:
+    """Download the daily OSM extract of India (~1.5 GB) and filter hospitals with osmium-tool.
+    No shared query server is involved, so this does not fail when Overpass is overloaded."""
+    import subprocess
+    work = config.HEALTH_DIR
+    work.mkdir(parents=True, exist_ok=True)
+    pbf, sub, seq = work / "india.osm.pbf", work / "hospitals.osm.pbf", work / "hospitals.geojsonseq"
+    print("healthcare: downloading Geofabrik India extract")
+    subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", str(pbf), GEOFABRIK_URL], check=True)
+    subprocess.run(["osmium", "tags-filter", str(pbf), "nwr/amenity=hospital", "nwr/healthcare=hospital",
+                    "-o", str(sub), "--overwrite"], check=True)
+    subprocess.run(["osmium", "export", str(sub), "-f", "geojsonseq", "-o", str(seq), "--overwrite",
+                    "--format-option", "print_record_separator=false", "--geometry-types", "point,polygon", "--add-unique-id", "type_id"],
+                   check=True)
+    pbf.unlink(missing_ok=True)
+    with open(seq) as fh:
+        return hospitals_from_geojsonseq(fh)
+
+
+def _from_overpass() -> list[dict]:
     elements, grid = [], tiles()
     for i, (s, w, n, e) in enumerate(grid):
         got = _post(TILE_QUERY.format(s=s, w=w, n=n, e=e), start=i)
         elements += got
         print(f"healthcare: tile {i + 1}/{len(grid)} ({s},{w})-({n},{e}): {len(got)} elements")
         time.sleep(3)
-    hosp = hospitals_from(elements)
+    return hospitals_from(elements)
+
+
+def fetch_all(towns: pd.DataFrame | None = None) -> None:
+    """Get all hospitals in India (Geofabrik extract if osmium-tool is installed, otherwise
+    Overpass tiles), then summarise per town. On any failure the committed summary is kept."""
+    import shutil
+    hosp = _from_geofabrik() if shutil.which("osmium") else _from_overpass()
     if len(hosp) < 1000:  # India has tens of thousands mapped; fewer means a truncated answer
         raise RuntimeError(f"only {len(hosp)} hospitals returned; refusing to overwrite data")
     config.HEALTH_DIR.mkdir(parents=True, exist_ok=True)

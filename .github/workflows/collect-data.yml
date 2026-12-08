@@ -1,7 +1,7 @@
 name: collect-data
 
 # Slow downloads that must never block a deploy: climate (Open-Meteo, resumable and paced under
-# the free limits, so the first fill takes two nights) and hospitals (OpenStreetMap, one request
+# the free limits, so the first fill takes two nights) and hospitals (OpenStreetMap India extract
 # for all of India). Results are committed under pipeline/data/derived/, then a deploy is started.
 
 on:
@@ -41,7 +41,7 @@ jobs:
       - name: Air quality archive
         run: python -m retire fetch-air
 
-      - name: Hospitals (OpenStreetMap, 49 small tiles)
+      - name: Hospitals (OpenStreetMap India extract from Geofabrik)
         if: (github.event_name == 'workflow_dispatch' && inputs.healthcare) || github.event_name == 'schedule'
         timeout-minutes: 45
         continue-on-error: true
@@ -49,6 +49,7 @@ jobs:
           if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%d)" != "01" ] && [ -f data/derived/healthcare.json ]; then
             echo "Hospitals are refreshed on the 1st of each month; skipping"; exit 0
           fi
+          sudo apt-get install -y -q osmium-tool >/dev/null
           python -m retire fetch-healthcare
 
       - name: Climate (Open-Meteo, resumable)
