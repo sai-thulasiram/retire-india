@@ -4,7 +4,7 @@ RetireWhere (https://retirewhere.in) ranks Indian towns for retirement on measur
 
 ## Before any work
 1. Read `SPEC.md`. It is the single source of truth: product rules, data sources, scoring, site, pipeline, known issues (§7), agreed plans (§8) and backlog (§9).
-2. Check open GitHub issues (`gh issue list`). Each maps to a SPEC section.
+2. Check open GitHub issues: `gh api repos/sai-thulasiram/retire-india/issues --jq '.[] | "\(.number) \(.title)"'`. (`gh issue list` uses GraphQL, which cloud sessions block.) Each issue cites a SPEC section; #1 is the top priority.
 3. `git pull`. The nightly `collect-data` bot commits to `main`, so rebase before pushing.
 
 ## Rules that must never break
