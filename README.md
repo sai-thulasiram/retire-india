@@ -2,7 +2,7 @@
 
 An interactive map that ranks Indian towns for retirement on measured data, with user-set priorities and a source and date behind every number.
 
-**Status (Dec 2026):** v0.2. 228 towns scored on **clean air** (CPCB daily bulletins, Oct 2025 to Oct 2026), **safety** (NCRB registered crime per lakh in the town's district, 2023–2024) and **town size** (interim crowding proxy). Healthcare, climate and cost fetchers are written but not yet run; the site shows those pillars as gaps until they are.
+**Spec:** product, data sources, scoring rules, known issues and roadmap are in [SPEC.md](SPEC.md). This README covers only running and deploying.
 
 ## Layout
 
