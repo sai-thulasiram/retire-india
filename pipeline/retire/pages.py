@@ -67,6 +67,12 @@ def similar(t, towns, live, k=5):
     return [x for _, x in sorted(out, key=lambda r: r[0])[:k]]
 
 
+def area(s):
+    """"Guntur district", "Delhi", or "the Hapur + Ghaziabad districts" for a district put back together."""
+    d = s["district"]
+    return f"the {d} districts" if " + " in d else d if d == "Delhi" else f"{d} district"
+
+
 def medians(towns):
     vals = lambda f: [v for v in (f(t) for t in towns) if v is not None]
     g = lambda p, k: (lambda t: (t["pillars"].get(p) or {}).get(k))
@@ -96,9 +102,9 @@ def notes(t, med):
     s = P.get("safety")
     if s and s.get("violent_rate") is not None and med["violent"]:
         if s["violent_rate"] <= 0.7 * med["violent"]:
-            good.append(f"Registered violent crime in {s['district']} district is well below the median town ({num(s['violent_rate'], 1)} vs {num(med['violent'], 1)} per lakh a year).")
+            good.append(f"Registered violent crime in {area(s)} is well below the median town ({num(s['violent_rate'], 1)} vs {num(med['violent'], 1)} per lakh a year).")
         elif s["violent_rate"] >= 1.3 * med["violent"]:
-            watch.append(f"Registered violent crime in {s['district']} district is above the median town ({num(s['violent_rate'], 1)} vs {num(med['violent'], 1)} per lakh a year).")
+            watch.append(f"Registered violent crime in {area(s)} is above the median town ({num(s['violent_rate'], 1)} vs {num(med['violent'], 1)} per lakh a year).")
     ap = P.get("airport")
     if ap:
         if ap["km"] <= 30:
@@ -260,11 +266,12 @@ def town_page(t, towns, meta, med):
     s = P.get("safety")
     if s and s.get("violent_rate") is not None:
         safety = f"""<h2>Safety <span class="tag">registered crime</span></h2>{facts([
-            ("District", e(s['district'])),
+            ("Area covered", e(area(s)[0].upper() + area(s)[1:])),
             ("Violent crime per lakh a year (murder, rape, kidnapping, robbery)", f"{num(s['violent_rate'],1)} <span class='tag'>median town {num(med['violent'],1)}</span>"),
             ("Property crime per lakh a year (theft, burglary)", f"{num(s['property_rate'],1)} <span class='tag'>median town {num(med['property'],1)}</span>"),
             ("Murders per lakh a year", num(s['murder_rate'], 2)), ("Years", "2023–2024 average")])}
-<p class="note">Cases registered by police across the whole district, from <a href="{e(meta['sources']['safety']['url'])}">NCRB Crime in India</a>. Places where people report readily can look worse than places where crime goes unreported. Rates use Census 2011 population.</p>"""
+{f'<p class="note"><strong>{e(s["note"])}.</strong></p>' if s.get('note') else ''}
+<p class="note">Cases registered by police across the whole area, not the town alone, from <a href="{e(meta['sources']['safety']['url'])}">NCRB Crime in India</a>. Places where people report readily can look worse than places where crime goes unreported. Rates use Census 2011 population.</p>"""
     elif s:
         safety = f'<h2>Safety</h2><div class="gap">{e(s.get("note"))} ({e(s.get("district"))} district). We show a gap rather than borrow another district\'s rate.</div>'
     else:
@@ -311,7 +318,7 @@ def town_page(t, towns, meta, med):
 
     desc_bits = [f"average AQI {num(a['mean_aqi'])} ({cat(a['mean_aqi'])[2].lower()})"]
     if s and s.get("violent_rate") is not None:
-        desc_bits.append(f"{num(s['violent_rate'],1)} violent crimes per lakh in {s['district']} district")
+        desc_bits.append(f"{num(s['violent_rate'],1)} violent crimes per lakh in {area(s)}")
     if ap:
         desc_bits.append(f"airport {num(ap['km'])} km")
     desc = f"Is {t['name']}{', ' + st if st else ''} a good place to retire? " + (lambda x: x[:1].upper() + x[1:])("; ".join(desc_bits)) + ". Every number with its source and date."
