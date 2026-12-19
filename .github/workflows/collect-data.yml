@@ -21,6 +21,7 @@ on:
 permissions:
   contents: write   # commit derived data
   actions: write    # start the deploy workflow
+  issues: write     # open or close the stale-air alert
 
 concurrency:
   group: collect-data
@@ -78,3 +79,22 @@ jobs:
           git pull --rebase -q origin main
           git push -q origin HEAD:main
           gh workflow run deploy.yml --ref main
+
+      # One open issue at a time, closed by itself when fresh data arrives. Not a failed run: both
+      # sources are refreshed by hand, so a red build every night would only train people to ignore it.
+      - name: Alert when air data is old
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "Alert: air data is stale"
+        run: |
+          age=$(python -m retire air-age)
+          limit=$(python -c "from retire import config; print(config.AIR_ALERT_DAYS)")
+          open=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")
+          echo "newest air reading is $age days old (limit $limit); open alert: ${open:-none}"
+          if [ "$age" -gt "$limit" ] && [ -z "$open" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues" -f title="$TITLE" -f "labels[]=data" \
+              -f body="The newest published air reading is $age days old (limit $limit). Check both sources in SPEC.md section 4.1. This issue closes itself when newer readings are published."
+          elif [ "$age" -le "$limit" ] && [ -n "$open" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$open" -f state=closed
+          fi

@@ -4,7 +4,7 @@
                  strengths and watch-outs derived only from the data (no generated prose)
   /state/<id>/   towns in a state, ranked with equal weights
   /towns/        index of every town and state
-  /sitemap.xml
+  /sitemap.xml, /404.html
 
 The map homepage is untouched; its list and markers link to these pages.
 """
@@ -200,12 +200,13 @@ def shell(title, desc, path, body, jsonld=None, extra_head=""):
 </main>
 <script>
 // Keep the shared "compare" list (same storage as the map page) and page analytics.
+if(window.gtag)gtag('event','page_view',{{page_location:location.href,page_title:document.title}});
 (function(){{
   var b=document.getElementById('cmpBtn'); if(!b) return;
   var id=b.dataset.id, k='rm.compare', get=function(){{try{{return JSON.parse(localStorage.getItem(k))||[]}}catch(e){{return []}}}};
   var paint=function(){{var on=get().indexOf(id)>=0; b.textContent=on?'Remove from compare':'Add to compare'; b.classList.toggle('primary',!on);}};
   b.addEventListener('click',function(){{var c=get(), i=c.indexOf(id); if(i>=0)c.splice(i,1); else {{c.push(id); if(c.length>3)c.shift();}} try{{localStorage.setItem(k,JSON.stringify(c))}}catch(e){{}} paint(); if(window.gtag)gtag('event','compare_toggle',{{town:id}});}});
-  paint(); if(window.gtag)gtag('event','page_view',{{page_location:location.href,page_title:document.title}});
+  paint();
 }})();
 </script>
 </body>
@@ -244,13 +245,16 @@ def town_page(t, towns, meta, med):
 <div class="card"><h2>Why consider {e(t['name'])}</h2>{'<ul>' + ''.join(f'<li>{e(x)}</li>' for x in good) + '</ul>' if good else '<p class="muted">No standout strengths in the data we have so far.</p>'}
 <h2>What to watch out for</h2>{'<ul>' + ''.join(f'<li>{e(x)}</li>' for x in watch) + '</ul>' if watch else '<p class="muted">Nothing flagged in the data we have so far.</p>'}</div></div>"""
 
+    src2 = meta["sources"]["air_recent"]
+    station_note = (f"; {num(a['station_days'])} days after {e(meta['air']['archive_end'])} from <a href=\"{e(src2['url'])}\">{e(src2['name'])}</a>"
+                    if a.get("station_days") else "")
     air = f"""<h2>Air quality <span class="tag">measured</span></h2><div class="grid2" style="margin-top:0"><div>{facts([
         ("Average AQI, latest 12 months", f"{num(a['mean_aqi'])} <span class='tag'>{cat(a['mean_aqi'])[2]}</span>"),
         ("Days a year above AQI 200", num(a['bad_days'])),
         ("Worst month (3-year average)", f"{MONTHS[int(a['worst_month'])-1] if a.get('worst_month') else '–'}, AQI {num(a['worst_month_aqi'])}"),
         ("Days with a reading", f"{num(a['coverage_days'])} of 365"),
         ("Period", f"{e(a.get('window_start') or meta['air']['window_start'])} to {e(a.get('window_end') or meta['air']['window_end'])}" + (" <span class='tag'>older readings</span>" if a.get('stale') else ""))])}
-<p class="note">Source: <a href="{e(meta['sources']['air']['url'])}">{e(meta['sources']['air']['name'])}</a>. Most towns have one monitor.{" This monitor has reported patchily or stopped recently, so these are its latest 12 months with at least 6 months of readings." if a.get('stale') else ""}</p></div>
+<p class="note">Source: <a href="{e(meta['sources']['air']['url'])}">{e(meta['sources']['air']['name'])}</a>{station_note}. Most towns have one monitor.{" This monitor has reported patchily or stopped recently, so these are its latest 12 months with at least 6 months of readings." if a.get('stale') else ""}</p></div>
 <div class="card"><h3 style="margin:0">Average AQI by month</h3>{aqi_svg(a['monthly'] or [None]*12)}</div></div>"""
 
     s = P.get("safety")
@@ -343,13 +347,14 @@ def town_table(rows, live):
 def state_page(st, ts, meta):
     live = meta["live_pillars"]
     rows, partial = ranked(ts, live)
+    n = f"{len(ts)} town" + ("" if len(ts) == 1 else "s")
     body = (f'<nav class="note"><a href="/towns/">All towns</a> › {e(st)}</nav><h1>Best places to retire in {e(st)}</h1>'
-            f'<p class="lead">{len(ts)} towns in {e(st)} with measured data, ranked with equal weights on {e(", ".join(LABEL[p].lower() for p in live))}. '
+            f'<p class="lead">{n} in {e(st)} with measured data, ranked with equal weights on {e(", ".join(LABEL[p].lower() for p in live))}. '
             f'Change the weights on the <a href="/#map">map</a>.</p>' + town_table(rows, live))
     if partial:
         body += '<h2>Not enough data to rank yet</h2><div class="chips">' + "".join(f'<a class="chip" href="/town/{e(t["id"])}/">{e(t["name"])}</a>' for t in partial) + "</div>"
-    title = f"Best places to retire in {st}: {len(ts)} towns compared | RetireWhere"
-    desc = f"{len(ts)} towns in {st} ranked for retirement on measured air quality, registered crime, airport distance and town size, with sources."
+    title = f"Best places to retire in {st}: {n} compared | RetireWhere"
+    desc = f"{n} in {st} ranked for retirement on measured air quality, registered crime, healthcare, climate, airport distance and town size, with sources."
     return shell(title, desc, f"/state/{slug(st)}/", body)
 
 
@@ -365,6 +370,13 @@ def index_page(towns, meta):
         body += '<h2>Not enough data to rank yet</h2><div class="chips">' + "".join(f'<a class="chip" href="/town/{e(t["id"])}/">{e(t["name"])}</a>' for t in partial) + "</div>"
     return shell(f"Best places to retire in India: {len(towns)} towns compared | RetireWhere",
                  "Every Indian town on RetireWhere, ranked for retirement on measured data, with state guides.", "/towns/", body)
+
+
+def not_found_page():
+    body = ('<h1>Page not found</h1><p class="lead">This address does not exist, or the town has been renamed or removed.</p>'
+            '<div class="actions"><a class="btn primary" href="/#map">Open the map</a><a class="btn" href="/towns/">All towns</a></div>')
+    return shell("Page not found | RetireWhere", "This page does not exist.", "/", body,
+                 extra_head='<meta name="robots" content="noindex">').replace(f'<link rel="canonical" href="{BASE}/">\n', "")
 
 
 def build_all() -> int:
@@ -392,7 +404,8 @@ def build_all() -> int:
         urls.append(f"/state/{slug(st)}/")
     (SITE / "towns").mkdir(exist_ok=True)
     (SITE / "towns" / "index.html").write_text(index_page(towns, meta))
-    today = meta["generated"]
+    (SITE / "404.html").write_text(not_found_page())
+    today = meta["generated"]   # the date the data last changed, not the build date (build.keep_date_if_unchanged)
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"  <url><loc>{BASE}{u}</loc><lastmod>{today}</lastmod></url>" for u in urls]
     (SITE / "sitemap.xml").write_text("\n".join(sm + ["</urlset>", ""]))

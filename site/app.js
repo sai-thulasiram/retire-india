@@ -50,7 +50,7 @@ function filtered(){
   return TOWNS.filter(t =>
     (!q || t.name.toLowerCase().includes(q) || (t.state||'').toLowerCase().includes(q)) &&
     (S.maxAqi >= 220 || t.pillars.air.mean_aqi <= S.maxAqi) &&
-    (!S.size || (t.pillars.crowding.population||0) < S.size) &&
+    (!S.size || (t.pillars.crowding.population != null && t.pillars.crowding.population < S.size)) &&
     (!S.maxAir || (t.pillars.airport && t.pillars.airport.km <= S.maxAir)) &&
     (!S.regions.size || S.regions.has(regionOf(t.state)))
   ).map(t => ({t, o: overall(t)})).sort((a,b) => (b.o??-1) - (a.o??-1) || a.t.name.localeCompare(b.t.name));
@@ -352,7 +352,7 @@ function comparePage(){
     <div class="actions"><button class="btn primary" id="copyCmp" type="button">Copy link to this comparison</button><span class="note" id="copyMsg" role="status"></span></div>
     <div class="scroll"><table class="cmp"><thead><tr><th></th>${ts.map(t => `<th><a href="/town/${esc(t.id)}/">${esc(t.name)}</a><br><button class="link" data-rm="${esc(t.id)}" type="button">Remove</button></th>`).join('')}</tr></thead>
     <tbody>${rows.map(([label,f,best,show]) => { const vs = ts.map(f), ok = vs.filter(v=>v!=null), b = ok.length>1 ? (best==='max'?Math.max(...ok):Math.min(...ok)) : null;
-      return `<tr><td>${esc(label)}</td>${vs.map(v => `<td class="${v===b?'best':''}">${v==null?'–':(show?show(v):fmt(v))}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`;
+      return `<tr><td>${esc(label)}</td>${vs.map(v => `<td class="${v!=null && v===b?'best':''}">${v==null?'–':(show?show(v):fmt(v))}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`;
   el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { toggleCompare(b.dataset.rm); comparePage(); });
   $('#copyCmp').onclick = async () => { try { await navigator.clipboard.writeText(share); $('#copyMsg').textContent = 'Link copied: ' + share; }
     catch { $('#copyMsg').textContent = share; } track('compare_share', {towns: ts.length}); };

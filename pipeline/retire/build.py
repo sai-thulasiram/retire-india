@@ -50,6 +50,10 @@ def validate(df: pd.DataFrame, previous: dict | None = None) -> list[str]:
     if not df.mean_aqi.between(0, 500).all():
         problems.append("AQI outside 0-500")
     if previous:
+        was, now = previous["meta"]["air"]["window_end"], df.air_window_end.max()
+        if now < was:
+            problems.append(f"newest air reading went backwards, {was} -> {now}: a source is missing or truncated "
+                            "(`python -m retire build --force` to publish anyway)")
         old = {t["id"]: t for t in previous.get("towns", [])}
         jumps = [i for i, r in df.iterrows()
                  if i in old and old[i]["pillars"]["air"]["score"] is not None
@@ -94,6 +98,7 @@ def to_json(df: pd.DataFrame, air_meta: dict, review: list[dict]) -> dict:
                 "worst_month": _clean(g("worst_month")), "worst_month_aqi": _clean(g("worst_month_aqi")),
                 "coverage_days": _clean(g("coverage_days")), "monthly": _list(g("monthly")),
                 "window_start": _clean(g("air_window_start")), "window_end": _clean(g("air_window_end")),
+                "station_days": _clean(g("air_station_days")) or 0,
                 "stale": bool(_clean(g("air_stale")) or False),
             },
             "crowding": {
@@ -162,7 +167,19 @@ def to_json(df: pd.DataFrame, air_meta: dict, review: list[dict]) -> dict:
     }
 
 
+def keep_date_if_unchanged(payload: dict, previous: dict | None) -> dict:
+    """`generated` is the date the data last changed, not the date of the last run. With nothing new,
+    every output is byte-identical, so the nightly job has nothing to commit or deploy."""
+    if previous:
+        same = json.loads(json.dumps(payload))
+        same["meta"]["generated"] = previous["meta"].get("generated")
+        if same == previous:
+            payload["meta"]["generated"] = previous["meta"]["generated"]
+    return payload
+
+
 def export(payload: dict, review: list[dict]) -> None:
+    payload = keep_date_if_unchanged(payload, previous_payload())
     config.SITE_DATA.mkdir(parents=True, exist_ok=True)
     config.PROCESSED.mkdir(parents=True, exist_ok=True)
     (config.SITE_DATA / "towns.json").write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False))
@@ -177,11 +194,11 @@ def previous_payload() -> dict | None:
     return json.loads(p.read_text()) if p.exists() else None
 
 
-def run(publish: bool = True) -> dict:
+def run(publish: bool = True, force: bool = False) -> dict:
     ing = ingest()
     towns, review = resolve(ing["cpcb_names"])
     df, air_meta = compute(ing["bulletins"], towns)
-    problems = validate(df, previous_payload())
+    problems = validate(df, None if force else previous_payload())
     if problems:
         raise SystemExit("validation failed:\n- " + "\n- ".join(problems))
     payload = to_json(df, air_meta, review)

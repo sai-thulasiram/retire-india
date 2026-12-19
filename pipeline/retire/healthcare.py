@@ -1,7 +1,7 @@
-"""Healthcare access from OpenStreetMap hospitals (Overpass API).
+"""Healthcare access from OpenStreetMap hospitals (Geofabrik India extract).
 
-`python -m retire fetch-healthcare` downloads every hospital in India in ONE Overpass
-request (falling back to a few regional boxes if the service is busy), then measures
+`python -m retire fetch-healthcare` filters every hospital out of the Geofabrik India extract
+with osmium (falling back to tiled Overpass queries if osmium is missing), then measures
 distances to each town locally. The compact result goes to data/derived/healthcare.json,
 which is committed so every build and deploy keeps it. Runs in GitHub Actions
 (monthly, or on demand), which has open internet access.

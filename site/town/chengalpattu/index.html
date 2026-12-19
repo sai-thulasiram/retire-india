@@ -42,12 +42,13 @@
 </main>
 <script>
 // Keep the shared "compare" list (same storage as the map page) and page analytics.
+if(window.gtag)gtag('event','page_view',{page_location:location.href,page_title:document.title});
 (function(){
   var b=document.getElementById('cmpBtn'); if(!b) return;
   var id=b.dataset.id, k='rm.compare', get=function(){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return []}};
   var paint=function(){var on=get().indexOf(id)>=0; b.textContent=on?'Remove from compare':'Add to compare'; b.classList.toggle('primary',!on);};
   b.addEventListener('click',function(){var c=get(), i=c.indexOf(id); if(i>=0)c.splice(i,1); else {c.push(id); if(c.length>3)c.shift();} try{localStorage.setItem(k,JSON.stringify(c))}catch(e){} paint(); if(window.gtag)gtag('event','compare_toggle',{town:id});});
-  paint(); if(window.gtag)gtag('event','page_view',{page_location:location.href,page_title:document.title});
+  paint();
 })();
 </script>
 </body>

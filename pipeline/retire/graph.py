@@ -114,4 +114,6 @@ def run(ask_human: bool = False) -> dict:
     result = graph.invoke({"attempts": 0}, cfg)
     if "__interrupt__" in result:
         print(result["__interrupt__"][0].value["message"])
+    elif result.get("problems"):   # must fail loudly, or CI reports a refresh that never happened
+        raise SystemExit("validation failed:\n- " + "\n- ".join(result["problems"]))
     return result

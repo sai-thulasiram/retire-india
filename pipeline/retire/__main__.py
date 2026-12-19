@@ -1,17 +1,20 @@
 """CLI: python -m retire <command>
 
-  fetch-air          download the latest CPCB bulletin archive
+  fetch-air          download the CPCB bulletin archive and the station AQI that covers the days after it
+  air-age            print how many days old the newest published air reading is
   prepare-safety DIR  map towns to districts and extract NCRB district crime (DIR = india-crime-atlas checkout)
   fetch-airports     refresh the OurAirports list of Indian airports with scheduled flights
   fetch-climate      Open-Meteo 2024-2025 daily weather per town (resumable, paced under free limits)
-  fetch-healthcare   all OpenStreetMap hospitals in India in one request, summarised per town
-  build              resolve towns, score, validate, write site/data/towns.json
+  fetch-healthcare   all OpenStreetMap hospitals in India (Geofabrik extract), summarised per town
+  build [--force]    resolve towns, score, validate, write site/data/towns.json
+                     (--force skips the checks against the previous build)
   graph              same as build, orchestrated by LangGraph
   review             print the towns waiting for a human decision
 """
 from __future__ import annotations
 
 import sys
+from datetime import date
 
 import pandas as pd
 import requests
@@ -21,10 +24,17 @@ from . import airports, build, climate, config, healthcare, safety
 
 def fetch_air() -> None:
     config.RAW.mkdir(parents=True, exist_ok=True)
-    r = requests.get(config.AQI_BULLETINS_URL, timeout=120)
-    r.raise_for_status()
-    config.AQI_BULLETINS_FILE.write_bytes(r.content)
-    print(f"saved {len(r.content) / 1e6:.1f} MB to {config.AQI_BULLETINS_FILE}")
+    for url, path in ((config.AQI_BULLETINS_URL, config.AQI_BULLETINS_FILE),
+                      (config.AQI_STATIONS_URL, config.AQI_STATIONS_FILE)):
+        r = requests.get(url, timeout=120)
+        r.raise_for_status()
+        path.write_bytes(r.content)
+        print(f"saved {len(r.content) / 1e6:.1f} MB to {path}")
+
+
+def air_age(today: date | None = None) -> int:
+    newest = build.previous_payload()["meta"]["air"]["window_end"]
+    return ((today or date.today()) - date.fromisoformat(newest)).days
 
 
 def scored_towns() -> pd.DataFrame:
@@ -36,6 +46,8 @@ def main(argv: list[str]) -> None:
     cmd = argv[0] if argv else "build"
     if cmd == "fetch-air":
         fetch_air()
+    elif cmd == "air-age":
+        print(air_age())
     elif cmd == "prepare-safety":
         ing = build.ingest()
         towns, _ = build.resolve(ing["cpcb_names"])
@@ -48,7 +60,7 @@ def main(argv: list[str]) -> None:
     elif cmd == "fetch-healthcare":
         healthcare.fetch_all(scored_towns())
     elif cmd == "build":
-        p = build.run()
+        p = build.run(force="--force" in argv)
         print(f"wrote {p['meta']['town_count']} towns; {p['meta']['review_count']} waiting for review")
     elif cmd == "graph":
         from . import graph

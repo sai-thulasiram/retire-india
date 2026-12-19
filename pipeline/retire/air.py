@@ -1,9 +1,45 @@
-"""Air pillar indicators from CPCB daily city-average AQI bulletins."""
+"""Air pillar indicators from CPCB daily city-average AQI bulletins.
+
+The bulletin archive is updated by hand, sometimes many months apart. Days after it ends are
+filled from CPCB's 4 pm station AQI, averaged by city, which is how the bulletin itself is made.
+"""
 from __future__ import annotations
 
 import pandas as pd
 
 from . import config
+
+
+def station_city_daily(path, since) -> pd.DataFrame:
+    """Daily city AQI from the station file: mean of the 4 pm station values, under bulletin names."""
+    s = pd.read_parquet(path, columns=["City", "Station Name", "Date", "16:00:00"])
+    s.columns = ["city", "station", "date", "aqi"]
+    s["date"] = pd.to_datetime(s.date, errors="coerce")
+    s["aqi"] = pd.to_numeric(s.aqi, errors="coerce")
+    s = s[(s.date > since) & s.aqi.between(0, 500)].dropna(subset=["city"])
+    source_city = s.city.astype(str).str.strip()
+    s["city"] = source_city
+    for r in pd.read_csv(config.STATION_NAMES_FILE, keep_default_na=False).itertuples():
+        hit = source_city.eq(r.station_city) & s.station.astype(str).str.contains(r.station_contains, regex=False)
+        s.loc[hit, "city"] = r.cpcb_name
+    return s.groupby(["date", "city"], as_index=False).aqi.mean().round({"aqi": 0})
+
+
+def extend(df: pd.DataFrame, daily: pd.DataFrame) -> pd.DataFrame:
+    """Append station-derived days after the archive ends, town by town, and only for towns whose
+    station values reproduce their own bulletins over the archive's last 12 months. This keeps out
+    namesakes, regrouped monitors and towns the archive does not know."""
+    end = df.date.max()
+    recent = df[df.date > end - pd.Timedelta(days=config.AIR_WINDOW_DAYS)]
+    both = recent.merge(daily, on=["date", "city"], suffixes=("", "_station"))
+    agrees = (both.aqi - both.aqi_station).abs() <= config.AIR_MATCH_TOLERANCE
+    g = agrees.groupby(both.city).agg(["mean", "size"])
+    ok = set(g.index[(g["mean"] >= config.AIR_MATCH_SHARE) & (g["size"] >= config.AIR_MATCH_MIN_DAYS)])
+    new = daily[(daily.date > end) & daily.city.isin(ok)]
+    skipped = sorted(set(daily[daily.date > end].city) - ok)
+    print(f"air: {len(new)} station-derived days for {new.city.nunique()} towns after {end.date()}; "
+          f"not extended (no or poor match): {', '.join(skipped) or 'none'}")
+    return pd.concat([df.assign(from_stations=False), new.assign(from_stations=True)], ignore_index=True)
 
 
 def load_bulletins(path=None) -> pd.DataFrame:
@@ -13,13 +49,18 @@ def load_bulletins(path=None) -> pd.DataFrame:
     df["aqi"] = pd.to_numeric(df["aqi"], errors="coerce")
     df = df.dropna(subset=["date", "aqi", "city"])
     df = df[(df.aqi >= 0) & (df.aqi <= 500)]          # CPCB AQI scale is 0-500
-    df = df.drop_duplicates(["date", "city"])
+    df = df.drop_duplicates(["date", "city"])[["date", "city", "aqi"]]
+    if config.AQI_STATIONS_FILE.exists():
+        since = df.date.max() - pd.Timedelta(days=config.AIR_WINDOW_DAYS)
+        df = extend(df, station_city_daily(config.AQI_STATIONS_FILE, since))
+    else:
+        df["from_stations"] = False
     if config.EXCLUDED_MONITORS_FILE.exists():
         df = df[~df.city.isin(set(pd.read_csv(config.EXCLUDED_MONITORS_FILE).cpcb_name))]
     if config.MONITOR_MERGES_FILE.exists():           # e.g. two Loni monitors -> one town (daily mean)
         m = pd.read_csv(config.MONITOR_MERGES_FILE)
         df["city"] = df.city.replace(dict(zip(m.cpcb_name, m.merge_into)))
-        df = df.groupby(["date", "city"], as_index=False).aqi.mean()
+        df = df.groupby(["date", "city"], as_index=False).agg(aqi=("aqi", "mean"), from_stations=("from_stations", "max"))
     return df
 
 
@@ -58,12 +99,14 @@ def indicators(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
             "monthly": [None if pd.isna(v) else int(v) for v in monthly],
             "air_window_start": (last - pd.Timedelta(days=config.AIR_WINDOW_DAYS - 1)).date().isoformat(),
             "air_window_end": last.date().isoformat(),
+            "air_station_days": int(win.from_stations.sum()) if "from_stations" in win else 0,
             "air_stale": bool((newest - last).days > config.AIR_STALE_DAYS),
         }
     out = pd.DataFrame.from_dict(rows, orient="index")
     meta = {
         "window_start": (newest - pd.Timedelta(days=config.AIR_WINDOW_DAYS - 1)).date().isoformat(),
         "window_end": newest.date().isoformat(),
+        "archive_end": (df[~df.from_stations.astype(bool)] if "from_stations" in df else df).date.max().date().isoformat(),
         "profile_years": config.AIR_PROFILE_YEARS,
         "min_days": config.AIR_MIN_DAYS,
     }
