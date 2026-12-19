@@ -2,7 +2,8 @@
 
   fetch-air          download the CPCB bulletin archive and the station AQI that covers the days after it
   air-age            print how many days old the newest published air reading is
-  prepare-safety DIR  map towns to districts and extract NCRB district crime (DIR = india-crime-atlas checkout)
+  prepare-safety DIR MAPS  map towns to districts, extract NCRB district crime and put split districts back
+                     together (DIR = india-crime-atlas checkout, MAPS = datameet/maps checkout)
   fetch-airports     refresh the OurAirports list of Indian airports with scheduled flights
   fetch-climate      Open-Meteo 2024-2025 daily weather per town (resumable, paced under free limits)
   fetch-healthcare   all OpenStreetMap hospitals in India (Geofabrik extract), summarised per town
@@ -51,7 +52,7 @@ def main(argv: list[str]) -> None:
     elif cmd == "prepare-safety":
         ing = build.ingest()
         towns, _ = build.resolve(ing["cpcb_names"])
-        safety.prepare(argv[1], towns)
+        safety.prepare(argv[1], towns, argv[2])
     elif cmd == "fetch-airports":
         airports.fetch()
     elif cmd == "fetch-climate":

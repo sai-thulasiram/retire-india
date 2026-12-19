@@ -1,0 +1,783 @@
+lgd_dist,unit,unit_name,pop_2011,method
+1,1,Anantnag,1078692,own
+2,2,Budgam,753745,own
+3,3,Baramulla,1008039,own
+4,4,Doda,409936,own
+5,5,Jammu,1529958,own
+6,6,Kargil,140802,own
+7,7,Kathua,616435,own
+8,8,Kupwara,870354,own
+9,9,Leh Ladakh,133487,own
+10,10,Poonch,476835,own
+11,11,Pulwama,560440,own
+12,12,Rajouri,642415,own
+13,13,Srinagar,1236829,own
+14,14,Udhampur,554985,own
+15,15,Bilaspur,381956,own
+16,16,Chamba,519080,own
+17,17,Hamirpur,454768,own
+18,18,Kangra,1510075,own
+19,19,Kinnaur,84121,own
+20,20,Kullu,437903,own
+21,21,Lahaul And Spiti,31564,own
+22,22,Mandi,999777,own
+23,23,Shimla,814010,own
+24,24,Sirmaur,529855,own
+25,25,Solan,580320,own
+26,26,Una,521173,own
+27,27,Amritsar,2490656,own
+28,28,Bathinda,1388525,own
+29,29,Faridkot,617508,own
+30,30,Fatehgarh Sahib,600163,own
+31,31,Fazilka + Ferozepur,2029074,regrouped
+32,32,Gurdaspur + Pathankot,2298323,regrouped
+33,33,Hoshiarpur,1586625,own
+34,34,Jalandhar,2193590,own
+35,35,Kapurthala,815168,own
+36,36,Ludhiana,3498739,own
+37,37,Mansa,769751,own
+38,38,Moga,995746,own
+39,39,Sri Muktsar Sahib,901896,own
+40,40,Shahid Bhagat Singh Nagar,612310,own
+41,41,Patiala,1895686,own
+42,42,Rupnagar,684627,own
+43,43,Malerkotla + Sangrur,1655169,regrouped
+44,44,Chandigarh,1055450,own
+45,45,Almora,622506,own
+46,46,Bageshwar,259898,own
+47,47,Chamoli,391605,own
+48,48,Champawat,259648,own
+49,49,Dehradun,1696694,own
+50,50,Haridwar,1890422,own
+51,51,Nainital,954605,own
+52,52,Pauri Garhwal,687271,own
+53,53,Pithoragarh,483439,own
+54,54,Rudraprayag,242285,own
+55,55,Tehri Garhwal,618931,own
+56,56,Udham Singh Nagar,1648902,own
+57,57,Uttarkashi,330086,own
+58,58,Ambala,1128350,own
+59,59,Bhiwani + Charkhi Dadri,1634445,regrouped
+60,60,Faridabad,1809733,own
+61,61,Fatehabad,942011,own
+62,62,Gurugram,1514432,own
+63,63,Hisar,1743931,own
+64,64,Jhajjar,958405,own
+65,65,Jind,1334152,own
+66,66,Kaithal,1074304,own
+67,67,Karnal,1505324,own
+68,68,Kurukshetra,964655,own
+69,69,Mahendragarh,922088,own
+70,70,Panchkula,561293,own
+71,71,Panipat,1205437,own
+72,72,Rewari,900332,own
+73,73,Rohtak,1061204,own
+74,74,Sirsa,1295189,own
+75,75,Sonipat,1450001,own
+76,76,Yamunanagar,1214205,own
+77,77,Delhi,16787941,state
+78,77,Delhi,16787941,state
+79,77,Delhi,16787941,state
+80,77,Delhi,16787941,state
+81,77,Delhi,16787941,state
+82,77,Delhi,16787941,state
+83,77,Delhi,16787941,state
+84,77,Delhi,16787941,state
+85,77,Delhi,16787941,state
+86,86,Ajmer + Beawar + Pali,4620625,regrouped
+87,87,Alwar + Jaipur + Khairthal Tijara + Kotputli Behror,10300357,regrouped
+88,88,Banswara,1797485,own
+89,89,Baran,1222755,own
+90,90,Balotra + Barmer,2603751,regrouped
+91,91,Bharatpur + Deeg,2548462,regrouped
+92,92,Bhilwara,2408523,own
+93,93,Bikaner,2363937,own
+94,94,Bundi,1110906,own
+95,95,Chittorgarh,1544338,own
+96,96,Churu,2039547,own
+97,97,Dausa,1634409,own
+98,98,Dholpur,1206516,own
+99,99,Dungarpur,1388552,own
+100,100,Ganganagar,1969168,own
+101,101,Hanumangarh,1774692,own
+102,87,Alwar + Jaipur + Khairthal Tijara + Kotputli Behror,10300357,regrouped
+103,103,Jaisalmer + Jodhpur + Phalodi,4357084,regrouped
+104,104,Jalore,1828730,own
+105,105,Jhalawar,1411129,own
+106,106,Jhunjhunu,2137045,own
+107,103,Jaisalmer + Jodhpur + Phalodi,4357084,regrouped
+108,108,Karauli,1458248,own
+109,109,Kota,1951014,own
+110,110,Didwana Kuchaman + Nagaur,3307743,regrouped
+111,86,Ajmer + Beawar + Pali,4620625,regrouped
+112,112,Rajsamand,1156597,own
+113,113,Sawai Madhopur,1335551,own
+114,114,Sikar,2677333,own
+115,115,Sirohi,1036346,own
+116,116,Tonk,1421326,own
+117,117,Salumbar + Udaipur,3068420,regrouped
+118,118,Agra,4418797,own
+119,119,Aligarh,3673889,own
+120,120,Prayagraj,5954391,own
+121,121,Ambedkar Nagar,2397888,own
+122,122,Auraiya,1379545,own
+123,123,Azamgarh,4613913,own
+124,124,Baghpat,1303048,own
+125,125,Bahraich,3487731,own
+126,126,Ballia,3239774,own
+127,127,Balrampur,2148665,own
+128,128,Banda,1799410,own
+129,129,Bara Banki,3260699,own
+130,130,Bareilly,4448359,own
+131,131,Basti,2464464,own
+132,132,Bijnor,3682713,own
+133,133,Budaun + Moradabad + Sambhal,8453902,regrouped
+134,134,Bulandshahr,3499171,own
+135,135,Chandauli,1952756,own
+136,136,Chitrakoot,991730,own
+137,137,Deoria,3100946,own
+138,138,Etah,1774480,own
+139,139,Etawah,1581810,own
+140,140,Ayodhya,2470996,own
+141,141,Farrukhabad,1885204,own
+142,142,Fatehpur,2632733,own
+143,143,Firozabad,2498156,own
+144,144,Gautam Buddha Nagar,1648115,own
+145,145,Ghaziabad + Hapur,4681645,regrouped
+146,146,Ghazipur,3620268,own
+147,147,Gonda,3433919,own
+148,148,Gorakhpur,4440895,own
+149,149,Hamirpur,1104285,own
+150,150,Hardoi,4092845,own
+151,151,Jalaun,1689974,own
+152,152,Jaunpur,4494204,own
+153,153,Jhansi,1998603,own
+154,154,Amroha,1840221,own
+155,155,Kannauj,1656616,own
+156,156,Kanpur Dehat,1796184,own
+157,157,Kanpur Nagar,4581268,own
+158,158,Kaushambi,1599596,own
+159,159,Kheri,4021243,own
+160,160,Kushinagar,3564544,own
+161,161,Lalitpur,1221592,own
+162,162,Lucknow,4589838,own
+163,163,Hathras,1564708,own
+164,164,Mahrajganj,2684703,own
+165,165,Mahoba,875958,own
+166,166,Mainpuri,1868529,own
+167,167,Mathura,2547184,own
+168,168,Mau,2205968,own
+169,169,Meerut,3443689,own
+170,170,Mirzapur,2496970,own
+171,133,Budaun + Moradabad + Sambhal,8453902,regrouped
+172,172,Muzaffarnagar + Shamli,4143512,regrouped
+173,173,Pilibhit,2031007,own
+174,174,Pratapgarh,3209141,own
+175,175,Amethi + Rae Bareli + Sultanpur,7202676,regrouped
+176,176,Rampur,2335819,own
+177,177,Saharanpur,3466382,own
+178,178,Sant Kabir Nagar,1715183,own
+179,179,Bhadohi,1578213,own
+180,180,Shahjahanpur,3006538,own
+181,181,Shrawasti,1117361,own
+182,182,Siddharthnagar,2559297,own
+183,183,Sitapur,4483992,own
+184,184,Sonbhadra,1862559,own
+185,175,Amethi + Rae Bareli + Sultanpur,7202676,regrouped
+186,186,Unnao,3108367,own
+187,187,Varanasi,3676841,own
+188,188,Araria,2811569,own
+189,189,Aurangabad,2540073,own
+190,190,Banka,2034763,own
+191,191,Begusarai,2970541,own
+192,192,Bhagalpur,3037766,own
+193,193,Bhojpur,2728407,own
+194,194,Buxar,1706352,own
+195,195,Darbhanga,3937385,own
+196,196,Gaya,4391418,own
+197,197,Gopalganj,2562012,own
+198,198,Jamui,1760405,own
+199,199,Jehanabad,1125313,own
+200,200,Kaimur Bhabua,1626384,own
+201,201,Katihar,3071029,own
+202,202,Khagaria,1666886,own
+203,203,Kishanganj,1690400,own
+204,204,Lakhisarai,1000912,own
+205,205,Madhepura,2001762,own
+206,206,Madhubani,4487379,own
+207,207,Munger,1367765,own
+208,208,Muzaffarpur,4801062,own
+209,209,Nalanda,2877653,own
+210,210,Nawada,2219146,own
+211,211,Pashchim Champaran,3935042,own
+212,212,Patna,5838465,own
+213,213,Purbi Champaran,5099371,own
+214,214,Purnia,3264619,own
+215,215,Rohtas,2959918,own
+216,216,Saharsa,1900661,own
+217,217,Samastipur,4261566,own
+218,218,Saran,3951862,own
+219,219,Sheikhpura,636342,own
+220,220,Sheohar,656246,own
+221,221,Sitamarhi,3423574,own
+222,222,Siwan,3330464,own
+223,223,Supaul,2229076,own
+224,224,Vaishali,3495021,own
+225,225,Gangtok + Pakyong,283583,regrouped
+226,226,Mangan,43709,own
+227,227,Namchi,146850,own
+228,228,Gyalshing + Soreng,136435,regrouped
+229,229,Changlang,148226,own
+230,230,Dibang Valley,8004,own
+231,231,Bichom + East Kameng + Pakke Kessang + West Kameng,162637,regrouped
+232,232,East Siang + Leparada + Lower Siang + Shi Yomi + Siang + West Siang,211488,regrouped
+233,233,Kra Daadi + Kurung Kumey,92076,regrouped
+234,234,Lohit + Namsai,145726,regrouped
+235,235,Lower Dibang Valley,54080,own
+236,236,Kamle + Keyi Panyor + Lower Subansiri + Papum Pare + Upper Subansiri,343051,regrouped
+237,236,Kamle + Keyi Panyor + Lower Subansiri + Papum Pare + Upper Subansiri,343051,regrouped
+238,238,Tawang,49977,own
+239,239,Longding + Tirap,111975,regrouped
+240,240,Upper Siang,35320,own
+241,236,Kamle + Keyi Panyor + Lower Subansiri + Papum Pare + Upper Subansiri,343051,regrouped
+242,231,Bichom + East Kameng + Pakke Kessang + West Kameng,162637,regrouped
+243,232,East Siang + Leparada + Lower Siang + Shi Yomi + Siang + West Siang,211488,regrouped
+244,244,Chumoukedima + Dimapur + Kohima + Niuland + Tseminyu + Wokha,813142,regrouped
+245,244,Chumoukedima + Dimapur + Kohima + Niuland + Tseminyu + Wokha,813142,regrouped
+246,246,Mokokchung,194622,own
+247,247,Mon,250260,own
+248,248,Meluri + Phek,163418,regrouped
+249,249,Kiphire + Noklak + Shamator + Tuensang,270600,regrouped
+250,244,Chumoukedima + Dimapur + Kohima + Niuland + Tseminyu + Wokha,813142,regrouped
+251,251,Zunheboto,140757,own
+252,252,Bishnupur,237399,own
+253,253,Chandel + Tengnoupal,144182,regrouped
+254,254,Churachandpur + Pherzawl,274143,regrouped
+255,255,Imphal East,456113,own
+256,256,Imphal West + Jiribam,517992,regrouped
+257,257,Kangpokpi + Senapati,479148,regrouped
+258,258,Noney + Tamenglong,140651,regrouped
+259,259,Kakching + Thoubal,422168,regrouped
+260,260,Kamjong + Ukhrul,183998,regrouped
+261,261,Aizawl + Champhai + Khawzawl + Saitual,526054,regrouped
+262,261,Aizawl + Champhai + Khawzawl + Saitual,526054,regrouped
+263,263,Kolasib,83955,own
+264,264,Lawngtlai,117894,own
+265,265,Hnahthial + Lunglei,161428,regrouped
+266,266,Mamit,86364,own
+267,267,Siaha,56574,own
+268,268,Serchhip,64937,own
+269,269,Dhalai,378230,own
+270,270,North Tripura + Unakoti,693947,regrouped
+271,271,Gomati + South Tripura,876001,regrouped
+272,272,Khowai + Sepahijala + West Tripura,1725739,regrouped
+273,273,East Garo Hills + North Garo Hills,317917,regrouped
+274,274,East Khasi Hills,825922,own
+275,275,East Jaintia Hills + West Jaintia Hills,395124,regrouped
+276,276,Ri Bhoi,258840,own
+277,277,South Garo Hills,142334,own
+278,278,South West Garo Hills + West Garo Hills,643291,regrouped
+279,279,Eastern West Khasi Hills + South West Khasi Hills + West Khasi Hills,383461,regrouped
+280,280,Bajali + Baksa + Barpeta + Tamulpur,2643697,regrouped
+281,281,Bongaigaon,738804,own
+282,282,Cachar,1736617,own
+283,283,Darrang,928500,own
+284,284,Dhemaji,686133,own
+285,285,Dhubri + South Salmara Mancachar,1949258,regrouped
+286,286,Dibrugarh,1326335,own
+287,287,Goalpara,1008183,own
+288,288,Golaghat + Jorhat + Majuli,2159144,regrouped
+289,289,Hailakandi,659296,own
+290,288,Golaghat + Jorhat + Majuli,2159144,regrouped
+291,291,Kamrup,1517542,own
+292,292,Karbi Anglong + West Karbi Anglong,956313,regrouped
+293,293,Sribhumi,1228686,own
+294,294,Kokrajhar,887142,own
+295,295,Lakhimpur,1042137,own
+296,296,Marigaon,957423,own
+297,297,Hojai + Nagaon,2823768,regrouped
+298,298,Nalbari,771639,own
+299,299,Dima Hasao,214102,own
+300,300,Charaideo + Sivasagar,1151050,regrouped
+301,301,Biswanath + Sonitpur,1924110,regrouped
+302,302,Tinsukia,1327929,own
+303,303,North 24 Parganas,10009781,own
+304,304,South 24 Parganas,8161961,own
+305,305,Bankura,3596674,own
+306,306,Paschim Bardhaman + Purba Bardhaman,7717563,regrouped
+307,307,Birbhum,3502404,own
+308,308,Cooch Behar,2819086,own
+309,309,Darjeeling + Kalimpong,1846823,regrouped
+310,310,Dakshin Dinajpur,1676276,own
+311,311,Uttar Dinajpur,3007134,own
+312,312,Hooghly,5519145,own
+313,313,Howrah,4850029,own
+314,314,Alipurduar + Jalpaiguri,3872846,regrouped
+315,315,Kolkata,4496694,own
+316,316,Malda,3988845,own
+317,317,Purba Medinipur,5095875,own
+318,318,Jhargram + Paschim Medinipur,5913457,regrouped
+319,319,Murshidabad,7103807,own
+320,320,Nadia,5167600,own
+321,321,Purulia,2930115,own
+322,322,Bokaro,2062330,own
+323,323,Chatra,1042886,own
+324,324,Deoghar,1492073,own
+325,325,Dhanbad,2684487,own
+326,326,Dumka,1321442,own
+327,327,East Singhbum,2293919,own
+328,328,Garhwa,1322784,own
+329,329,Giridih,2445474,own
+330,330,Godda,1313551,own
+331,331,Gumla,1025213,own
+332,332,Hazaribagh,1734495,own
+333,333,Jamtara,791042,own
+334,334,Koderma,716259,own
+335,335,Latehar,726978,own
+336,336,Lohardaga,461790,own
+337,337,Pakur,900422,own
+338,338,Palamu,1939869,own
+339,339,Ranchi,2914253,own
+340,340,Sahebganj,1150567,own
+341,341,Saraikela Kharsawan,1065056,own
+342,342,Simdega,599578,own
+343,343,West Singhbhum,1502338,own
+344,344,Anugul,1273821,own
+345,345,Balangir,1648997,own
+346,346,Baleshwar,2320529,own
+347,347,Bargarh,1481255,own
+348,348,Bhadrak,1506337,own
+349,349,Boudh,441162,own
+350,350,Cuttack,2624470,own
+351,351,Deogarh,312520,own
+352,352,Dhenkanal,1192811,own
+353,353,Gajapati,577817,own
+354,354,Ganjam,3529031,own
+355,355,Jagatsinghapur,1136971,own
+356,356,Jajapur,1827192,own
+357,357,Jharsuguda,579505,own
+358,358,Kalahandi,1576869,own
+359,359,Kandhamal,733110,own
+360,360,Kendrapara,1440361,own
+361,361,Kendujhar,1801733,own
+362,362,Khordha,2251673,own
+363,363,Koraput,1379647,own
+364,364,Malkangiri,613192,own
+365,365,Mayurbhanj,2519738,own
+366,366,Nabarangpur,1220946,own
+367,367,Nayagarh,962789,own
+368,368,Nuapada,610382,own
+369,369,Puri,1698730,own
+370,370,Rayagada,967911,own
+371,371,Sambalpur,1041099,own
+372,372,Sonepur,610183,own
+373,373,Sundargarh,2093437,own
+374,374,Bastar + Kondagaon,1413199,regrouped
+375,375,Bilaspur + Gaurela Pendra Marwahi + Mungeli,2663629,regrouped
+376,376,Dakshin Bastar Dantewada + Sukma,533638,regrouped
+377,377,Dhamtari,799781,own
+378,378,Balod + Bemetara + Durg,3343872,regrouped
+379,379,Janjgir Champa + Sakti,1619707,regrouped
+380,380,Jashpur,851669,own
+381,381,Uttar Bastar Kanker,748941,own
+382,382,Kabeerdham,822526,own
+383,383,Korba,1206640,own
+384,384,Korea + Manendragarh Chirmiri Bharatpur,658917,regrouped
+385,385,Mahasamund,1032754,own
+386,386,Balodabazar Bhatapara + Gariyaband + Raigarh + Raipur + Sarangarh Bilaigarh,5557856,regrouped
+387,386,Balodabazar Bhatapara + Gariyaband + Raigarh + Raipur + Sarangarh Bilaigarh,5557856,regrouped
+388,388,Khairagarh Chhuikhadan Gandai + Mohla Manpur Ambagarh Chouki + Rajnandgaon,1537133,regrouped
+389,389,Balrampur Ramanujganj + Surajpur + Surguja,2359886,regrouped
+390,390,Anuppur,749237,own
+391,391,Ashoknagar,845071,own
+392,392,Balaghat,1701698,own
+393,393,Barwani,1385881,own
+394,394,Betul,1575362,own
+395,395,Bhind,1703005,own
+396,396,Bhopal,2371061,own
+397,397,Burhanpur,757847,own
+398,398,Chhatarpur,1762375,own
+399,399,Chhindwara + Pandhurna,2090922,regrouped
+400,400,Damoh,1264219,own
+401,401,Datia,786754,own
+402,402,Dewas,1563715,own
+403,403,Dhar,2185793,own
+404,404,Dindori,704524,own
+405,405,Khandwa East Nimar,1310061,own
+406,406,Guna,1241519,own
+407,407,Gwalior,2032036,own
+408,408,Harda,570465,own
+409,409,Narmadapuram,1241350,own
+410,410,Indore,3276697,own
+411,411,Jabalpur,2463289,own
+412,412,Jhabua,1025048,own
+413,413,Katni,1292042,own
+414,414,Khargone West Nimar,1873046,own
+415,415,Mandla,1054905,own
+416,416,Mandsaur,1340411,own
+417,417,Morena,1965970,own
+418,418,Narsimhapur,1091854,own
+419,419,Neemuch,826067,own
+420,420,Panna,1016520,own
+421,421,Raisen,1331597,own
+422,422,Rajgarh,1545814,own
+423,423,Ratlam,1455069,own
+424,424,Mauganj + Rewa,2365106,regrouped
+425,425,Sagar,2378458,own
+426,426,Maihar + Satna,2228935,regrouped
+427,427,Sehore,1311332,own
+428,428,Seoni,1379131,own
+429,429,Shahdol,1066063,own
+430,430,Agar Malwa + Shajapur,1512681,regrouped
+431,431,Sheopur,687861,own
+432,432,Shivpuri,1726050,own
+433,433,Sidhi,1127033,own
+434,434,Niwari + Tikamgarh,1445166,regrouped
+435,435,Ujjain,1986864,own
+436,436,Umaria,644758,own
+437,437,Vidisha,1458875,own
+438,438,Ahmedabad + Bhavnagar + Botad,10094590,regrouped
+439,439,Amreli + Gir Somnath + Junagadh,4257272,regrouped
+440,440,Anand,2092745,own
+441,441,Banas Kantha + Vav Tharad,3120506,regrouped
+442,442,Bharuch,1551019,own
+443,438,Ahmedabad + Bhavnagar + Botad,10094590,regrouped
+444,444,Dangs,228291,own
+445,445,Dahod,2127086,own
+446,446,Gandhinagar,1391753,own
+447,447,Devbhumi Dwarka + Jamnagar,2160119,regrouped
+448,439,Amreli + Gir Somnath + Junagadh,4257272,regrouped
+449,449,Kachchh,2092371,own
+450,450,Kheda + Mahisagar + Panch Mahals,4690661,regrouped
+451,451,Mahesana,2035064,own
+452,452,Narmada,590297,own
+453,453,Navsari,1329672,own
+454,450,Kheda + Mahisagar + Panch Mahals,4690661,regrouped
+455,455,Patan,1343734,own
+456,456,Porbandar,585449,own
+457,457,Morbi + Rajkot + Surendranagar,5560826,regrouped
+458,458,Arvalli + Sabar Kantha,2428589,regrouped
+459,459,Surat,6081322,own
+460,457,Morbi + Rajkot + Surendranagar,5560826,regrouped
+461,461,Chhotaudepur + Vadodara,4165626,regrouped
+462,462,Valsad,1705678,own
+463,463,Daman,191173,own
+464,464,Diu,52074,own
+465,465,Dadra And Nagar Haveli,343709,own
+466,466,Ahilyanagar,4543159,own
+467,467,Akola,1813906,own
+468,468,Amravati,2888445,own
+469,469,Chhatrapati Sambhajinagar,3701282,own
+470,470,Beed,2585049,own
+471,471,Bhandara,1200334,own
+472,472,Buldhana,2586258,own
+473,473,Chandrapur,2204307,own
+474,474,Dhule,2050862,own
+475,475,Gadchiroli,1072942,own
+476,476,Gondia,1322507,own
+477,477,Hingoli,1177345,own
+478,478,Jalgaon,4229917,own
+479,479,Jalna,1959046,own
+480,480,Kolhapur,3876001,own
+481,481,Latur,2454196,own
+482,482,Mumbai,3085411,own
+483,483,Mumbai Suburban,9356962,own
+484,484,Nagpur,4653570,own
+485,485,Nanded,3361292,own
+486,486,Nandurbar,1648295,own
+487,487,Nashik,6107187,own
+488,488,Dharashiv,1657576,own
+489,489,Parbhani,1836086,own
+490,490,Pune,9429408,own
+491,491,Raigad,2634200,own
+492,492,Ratnagiri,1615069,own
+493,493,Sangli,2822143,own
+494,494,Satara,3003741,own
+495,495,Sindhudurg,849651,own
+496,496,Solapur,4317756,own
+497,497,Palghar + Thane,11060148,regrouped
+498,498,Wardha,1300774,own
+499,499,Washim,1197160,own
+500,500,Yavatmal,2772348,own
+501,501,Adilabad + Kumuram Bheem Asifabad + Mancherial + Nirmal,2741239,regrouped
+502,502,Ananthapuramu,2241105,recount
+503,503,Chittoor,1872951,recount
+504,504,Y S R Kadapa,2060654,recount
+505,505,East Godavari,1832332,recount
+506,506,Guntur,2091000,recount
+507,507,Hyderabad,3943323,own
+508,508,Bhadradri Kothagudem + Hanumakonda + Jagitial + Jangoan + Jayashankar Bhupalapally + Karimnagar + Khammam + Mahabubabad + Medak + Mulugu + Peddapalli + Rajanna Sircilla + Sangareddy + Siddipet + Warangal,13119503,regrouped
+509,508,Bhadradri Kothagudem + Hanumakonda + Jagitial + Jangoan + Jayashankar Bhupalapally + Karimnagar + Khammam + Mahabubabad + Medak + Mulugu + Peddapalli + Rajanna Sircilla + Sangareddy + Siddipet + Warangal,13119503,regrouped
+510,510,Krishna,1735000,recount
+511,511,Kurnool,2271686,recount
+512,512,Jogulamba Gadwal + Mahabubnagar + Medchal Malkajgiri + Nagarkurnool + Narayanpet + Ranga Reddy + Vikarabad + Wanaparthy,9349769,regrouped
+513,508,Bhadradri Kothagudem + Hanumakonda + Jagitial + Jangoan + Jayashankar Bhupalapally + Karimnagar + Khammam + Mahabubabad + Medak + Mulugu + Peddapalli + Rajanna Sircilla + Sangareddy + Siddipet + Warangal,13119503,regrouped
+514,514,Nalgonda + Suryapet + Yadadri Bhuvanagiri,3488809,regrouped
+515,515,Sri Potti Sriramulu Nellore,2469712,recount
+516,516,Kamareddy + Nizamabad,2551335,regrouped
+517,517,Prakasam,2288000,recount
+518,512,Jogulamba Gadwal + Mahabubnagar + Medchal Malkajgiri + Nagarkurnool + Narayanpet + Ranga Reddy + Vikarabad + Wanaparthy,9349769,regrouped
+519,519,Srikakulam,2191471,recount
+520,520,Visakhapatnam,1959544,recount
+521,521,Vizianagaram,1930811,recount
+522,508,Bhadradri Kothagudem + Hanumakonda + Jagitial + Jangoan + Jayashankar Bhupalapally + Karimnagar + Khammam + Mahabubabad + Medak + Mulugu + Peddapalli + Rajanna Sircilla + Sangareddy + Siddipet + Warangal,13119503,regrouped
+523,523,West Godavari,1779935,recount
+524,524,Bagalkote,1889752,own
+525,525,Bengaluru Urban,9621551,own
+526,526,Bengaluru Rural,990923,own
+527,527,Belagavi,4779661,own
+528,528,Ballari + Davanagere + Vijayanagara,4398092,regrouped
+529,529,Bidar,1703300,own
+530,530,Vijayapura,2177331,own
+531,531,Chamarajanagar,1020791,own
+532,532,Chikkamagaluru,1137961,own
+533,533,Chitradurga,1659456,own
+534,534,Dakshina Kannada,2089649,own
+535,528,Ballari + Davanagere + Vijayanagara,4398092,regrouped
+536,536,Dharwad,1847023,own
+537,537,Gadag,1064570,own
+538,538,Kalaburagi,2566326,own
+539,539,Hassan,1776421,own
+540,540,Haveri,1597668,own
+541,541,Kodagu,554519,own
+542,542,Kolar,1536401,own
+543,543,Koppal,1389920,own
+544,544,Mandya,1805769,own
+545,545,Mysuru,3001127,own
+546,546,Raichur,1928812,own
+547,547,Shivamogga,1752753,own
+548,548,Tumakuru,2678980,own
+549,549,Udupi,1177361,own
+550,550,Uttara Kannada,1437169,own
+551,551,North Goa,818008,own
+552,552,South Goa,640537,own
+553,553,Lakshadweep District,64473,own
+554,554,Alappuzha,2127789,own
+555,555,Ernakulam,3282388,own
+556,556,Idukki,1108974,own
+557,557,Kannur,2523003,own
+558,558,Kasaragod,1307375,own
+559,559,Kollam,2635375,own
+560,560,Kottayam,1974551,own
+561,561,Kozhikode,3086293,own
+562,562,Malappuram,4112920,own
+563,563,Palakkad,2809934,own
+564,564,Pathanamthitta,1197412,own
+565,565,Thiruvananthapuram,3301427,own
+566,566,Thrissur,3121200,own
+567,567,Wayanad,817420,own
+568,568,Chennai,4646732,own
+569,569,Coimbatore,3458045,own
+570,570,Cuddalore,2605914,own
+571,571,Dharmapuri,1506843,own
+572,572,Dindigul,2159775,own
+573,573,Erode,2251744,own
+574,574,Chengalpattu + Kancheepuram,3998252,regrouped
+575,575,Kanniyakumari,1870374,own
+576,576,Karur,1064493,own
+577,577,Krishnagiri,1879809,own
+578,578,Madurai,3038252,own
+579,579,Mayiladuthurai + Nagapattinam,1616450,regrouped
+580,580,Namakkal,1726601,own
+581,581,Perambalur,565223,own
+582,582,Pudukkottai,1618345,own
+583,583,Ramanathapuram,1353445,own
+584,584,Salem,3482056,own
+585,585,Sivaganga,1339101,own
+586,586,Thanjavur,2405890,own
+587,587,The Nilgiris,735394,own
+588,588,Theni,1245899,own
+589,589,Thiruvallur,3728104,own
+590,590,Thiruvarur,1264277,own
+591,591,Tiruchirappalli,2722290,own
+592,592,Tenkasi + Tirunelveli,3077233,regrouped
+593,593,Tiruvannamalai,2464875,own
+594,594,Thoothukkudi,1750176,own
+595,595,Ranipet + Tirupathur + Vellore,3936331,regrouped
+596,596,Kallakurichi + Viluppuram,3458873,regrouped
+597,597,Virudhunagar,1942288,own
+598,598,Karaikal,200222,own
+600,600,Puducherry,950289,own
+602,602,South Andamans,238142,own
+603,603,Nicobars,36842,own
+604,604,Nuh,1089263,own
+605,605,Barnala,595527,own
+606,606,Khunti,531885,own
+607,607,Ramgarh,949443,own
+608,608,S A S Nagar,994628,own
+609,609,Tarn Taran,1119627,own
+610,610,Ariyalur,754894,own
+611,611,Arwal,700843,own
+612,612,Chirang,482162,own
+613,613,Peren,95219,own
+614,249,Kiphire + Noklak + Shamator + Tuensang,270600,regrouped
+615,615,Longleng,50484,own
+616,280,Bajali + Baksa + Barpeta + Tamulpur,2643697,regrouped
+617,617,Udalguri,831668,own
+618,618,Kamrup Metro,1253938,own
+619,619,Palwal,1042708,own
+620,620,Kishtwar,230696,own
+621,621,Ramban,283713,own
+622,622,Kulgam,424483,own
+623,623,Bandipora,392232,own
+624,624,Samba,318898,own
+625,625,Shopian,266215,own
+626,626,Ganderbal,297446,own
+627,627,Reasi,314667,own
+628,628,Anjaw,21167,own
+629,629,Pratapgarh,867848,own
+630,630,Chikkaballapura,1255104,own
+631,631,Bengaluru South,1082636,own
+632,632,North And Middle Andaman,105597,own
+633,633,Kasganj,1436719,own
+634,634,Tiruppur,2479052,own
+635,635,Yadgir,1174271,own
+636,636,Bijapur,255230,own
+637,637,Narayanpur,139820,own
+638,638,Singrauli,1178273,own
+639,639,Alirajpur,728999,own
+640,175,Amethi + Rae Bareli + Sultanpur,7202676,regrouped
+641,641,Tapi,807022,own
+642,376,Dakshin Bastar Dantewada + Sukma,533638,regrouped
+643,374,Bastar + Kondagaon,1413199,regrouped
+644,386,Balodabazar Bhatapara + Gariyaband + Raigarh + Raipur + Sarangarh Bilaigarh,5557856,regrouped
+645,386,Balodabazar Bhatapara + Gariyaband + Raigarh + Raipur + Sarangarh Bilaigarh,5557856,regrouped
+646,378,Balod + Bemetara + Durg,3343872,regrouped
+647,375,Bilaspur + Gaurela Pendra Marwahi + Mungeli,2663629,regrouped
+648,389,Balrampur Ramanujganj + Surajpur + Surguja,2359886,regrouped
+649,389,Balrampur Ramanujganj + Surajpur + Surguja,2359886,regrouped
+650,378,Balod + Bemetara + Durg,3343872,regrouped
+651,31,Fazilka + Ferozepur,2029074,regrouped
+652,272,Khowai + Sepahijala + West Tripura,1725739,regrouped
+653,272,Khowai + Sepahijala + West Tripura,1725739,regrouped
+654,271,Gomati + South Tripura,876001,regrouped
+655,270,North Tripura + Unakoti,693947,regrouped
+656,273,East Garo Hills + North Garo Hills,317917,regrouped
+657,275,East Jaintia Hills + West Jaintia Hills,395124,regrouped
+658,279,Eastern West Khasi Hills + South West Khasi Hills + West Khasi Hills,383461,regrouped
+659,133,Budaun + Moradabad + Sambhal,8453902,regrouped
+660,172,Muzaffarnagar + Shamli,4143512,regrouped
+661,145,Ghaziabad + Hapur,4681645,regrouped
+662,32,Gurdaspur + Pathankot,2298323,regrouped
+663,278,South West Garo Hills + West Garo Hills,643291,regrouped
+664,314,Alipurduar + Jalpaiguri,3872846,regrouped
+665,497,Palghar + Thane,11060148,regrouped
+666,239,Longding + Tirap,111975,regrouped
+667,430,Agar Malwa + Shajapur,1512681,regrouped
+668,461,Chhotaudepur + Vadodara,4165626,regrouped
+669,450,Kheda + Mahisagar + Panch Mahals,4690661,regrouped
+670,77,Delhi,16787941,state
+672,458,Arvalli + Sabar Kantha,2428589,regrouped
+673,457,Morbi + Rajkot + Surendranagar,5560826,regrouped
+674,447,Devbhumi Dwarka + Jamnagar,2160119,regrouped
+675,439,Amreli + Gir Somnath + Junagadh,4257272,regrouped
+676,438,Ahmedabad + Bhavnagar + Botad,10094590,regrouped
+677,233,Kra Daadi + Kurung Kumey,92076,regrouped
+678,234,Lohit + Namsai,145726,regrouped
+679,232,East Siang + Leparada + Lower Siang + Shi Yomi + Siang + West Siang,211488,regrouped
+680,501,Adilabad + Kumuram Bheem Asifabad + Mancherial + Nirmal,2741239,regrouped
+681,508,Bhadradri Kothagudem + Hanumakonda + Jagitial + Jangoan + Jayashankar Bhupalapally + Karimnagar + Khammam + Mahabubabad + Medak + Mulugu + Peddapalli + Rajanna Sircilla + Sangareddy + Siddipet + Warangal,13119503,regrouped
+682,508,Bhadradri Kothagudem + Hanumakonda + Jagitial + Jangoan + Jayashankar Bhupalapally + Karimnagar + Khammam + Mahabubabad + Medak + Mulugu + Peddapalli + Rajanna Sircilla + Sangareddy + Siddipet + Warangal,13119503,regrouped
+683,508,Bhadradri Kothagudem + Hanumakonda + Jagitial + Jangoan + Jayashankar Bhupalapally + Karimnagar + Khammam + Mahabubabad + Medak + Mulugu + Peddapalli + Rajanna Sircilla + Sangareddy + Siddipet + Warangal,13119503,regrouped
+684,501,Adilabad + Kumuram Bheem Asifabad + Mancherial + Nirmal,2741239,regrouped
+685,516,Kamareddy + Nizamabad,2551335,regrouped
+686,508,Bhadradri Kothagudem + Hanumakonda + Jagitial + Jangoan + Jayashankar Bhupalapally + Karimnagar + Khammam + Mahabubabad + Medak + Mulugu + Peddapalli + Rajanna Sircilla + Sangareddy + Siddipet + Warangal,13119503,regrouped
+687,508,Bhadradri Kothagudem + Hanumakonda + Jagitial + Jangoan + Jayashankar Bhupalapally + Karimnagar + Khammam + Mahabubabad + Medak + Mulugu + Peddapalli + Rajanna Sircilla + Sangareddy + Siddipet + Warangal,13119503,regrouped
+688,508,Bhadradri Kothagudem + Hanumakonda + Jagitial + Jangoan + Jayashankar Bhupalapally + Karimnagar + Khammam + Mahabubabad + Medak + Mulugu + Peddapalli + Rajanna Sircilla + Sangareddy + Siddipet + Warangal,13119503,regrouped
+689,508,Bhadradri Kothagudem + Hanumakonda + Jagitial + Jangoan + Jayashankar Bhupalapally + Karimnagar + Khammam + Mahabubabad + Medak + Mulugu + Peddapalli + Rajanna Sircilla + Sangareddy + Siddipet + Warangal,13119503,regrouped
+690,508,Bhadradri Kothagudem + Hanumakonda + Jagitial + Jangoan + Jayashankar Bhupalapally + Karimnagar + Khammam + Mahabubabad + Medak + Mulugu + Peddapalli + Rajanna Sircilla + Sangareddy + Siddipet + Warangal,13119503,regrouped
+691,508,Bhadradri Kothagudem + Hanumakonda + Jagitial + Jangoan + Jayashankar Bhupalapally + Karimnagar + Khammam + Mahabubabad + Medak + Mulugu + Peddapalli + Rajanna Sircilla + Sangareddy + Siddipet + Warangal,13119503,regrouped
+692,508,Bhadradri Kothagudem + Hanumakonda + Jagitial + Jangoan + Jayashankar Bhupalapally + Karimnagar + Khammam + Mahabubabad + Medak + Mulugu + Peddapalli + Rajanna Sircilla + Sangareddy + Siddipet + Warangal,13119503,regrouped
+693,512,Jogulamba Gadwal + Mahabubnagar + Medchal Malkajgiri + Nagarkurnool + Narayanpet + Ranga Reddy + Vikarabad + Wanaparthy,9349769,regrouped
+694,512,Jogulamba Gadwal + Mahabubnagar + Medchal Malkajgiri + Nagarkurnool + Narayanpet + Ranga Reddy + Vikarabad + Wanaparthy,9349769,regrouped
+695,512,Jogulamba Gadwal + Mahabubnagar + Medchal Malkajgiri + Nagarkurnool + Narayanpet + Ranga Reddy + Vikarabad + Wanaparthy,9349769,regrouped
+696,514,Nalgonda + Suryapet + Yadadri Bhuvanagiri,3488809,regrouped
+697,514,Nalgonda + Suryapet + Yadadri Bhuvanagiri,3488809,regrouped
+698,512,Jogulamba Gadwal + Mahabubnagar + Medchal Malkajgiri + Nagarkurnool + Narayanpet + Ranga Reddy + Vikarabad + Wanaparthy,9349769,regrouped
+699,501,Adilabad + Kumuram Bheem Asifabad + Mancherial + Nirmal,2741239,regrouped
+700,512,Jogulamba Gadwal + Mahabubnagar + Medchal Malkajgiri + Nagarkurnool + Narayanpet + Ranga Reddy + Vikarabad + Wanaparthy,9349769,regrouped
+701,59,Bhiwani + Charkhi Dadri,1634445,regrouped
+702,309,Darjeeling + Kalimpong,1846823,regrouped
+703,318,Jhargram + Paschim Medinipur,5913457,regrouped
+704,306,Paschim Bardhaman + Purba Bardhaman,7717563,regrouped
+705,301,Biswanath + Sonitpur,1924110,regrouped
+706,288,Golaghat + Jorhat + Majuli,2159144,regrouped
+707,285,Dhubri + South Salmara Mancachar,1949258,regrouped
+708,300,Charaideo + Sivasagar,1151050,regrouped
+709,297,Hojai + Nagaon,2823768,regrouped
+710,292,Karbi Anglong + West Karbi Anglong,956313,regrouped
+711,259,Kakching + Thoubal,422168,regrouped
+712,257,Kangpokpi + Senapati,479148,regrouped
+713,256,Imphal West + Jiribam,517992,regrouped
+714,258,Noney + Tamenglong,140651,regrouped
+715,254,Churachandpur + Pherzawl,274143,regrouped
+716,253,Chandel + Tengnoupal,144182,regrouped
+717,260,Kamjong + Ukhrul,183998,regrouped
+718,236,Kamle + Keyi Panyor + Lower Subansiri + Papum Pare + Upper Subansiri,343051,regrouped
+719,232,East Siang + Leparada + Lower Siang + Shi Yomi + Siang + West Siang,211488,regrouped
+720,508,Bhadradri Kothagudem + Hanumakonda + Jagitial + Jangoan + Jayashankar Bhupalapally + Karimnagar + Khammam + Mahabubabad + Medak + Mulugu + Peddapalli + Rajanna Sircilla + Sangareddy + Siddipet + Warangal,13119503,regrouped
+721,512,Jogulamba Gadwal + Mahabubnagar + Medchal Malkajgiri + Nagarkurnool + Narayanpet + Ranga Reddy + Vikarabad + Wanaparthy,9349769,regrouped
+722,434,Niwari + Tikamgarh,1445166,regrouped
+723,231,Bichom + East Kameng + Pakke Kessang + West Kameng,162637,regrouped
+724,232,East Siang + Leparada + Lower Siang + Shi Yomi + Siang + West Siang,211488,regrouped
+725,232,East Siang + Leparada + Lower Siang + Shi Yomi + Siang + West Siang,211488,regrouped
+726,265,Hnahthial + Lunglei,161428,regrouped
+727,261,Aizawl + Champhai + Khawzawl + Saitual,526054,regrouped
+728,261,Aizawl + Champhai + Khawzawl + Saitual,526054,regrouped
+729,596,Kallakurichi + Viluppuram,3458873,regrouped
+730,574,Chengalpattu + Kancheepuram,3998252,regrouped
+731,595,Ranipet + Tirupathur + Vellore,3936331,regrouped
+732,595,Ranipet + Tirupathur + Vellore,3936331,regrouped
+733,592,Tenkasi + Tirunelveli,3077233,regrouped
+734,375,Bilaspur + Gaurela Pendra Marwahi + Mungeli,2663629,regrouped
+735,579,Mayiladuthurai + Nagapattinam,1616450,regrouped
+736,249,Kiphire + Noklak + Shamator + Tuensang,270600,regrouped
+737,43,Malerkotla + Sangrur,1655169,regrouped
+738,528,Ballari + Davanagere + Vijayanagara,4398092,regrouped
+739,280,Bajali + Baksa + Barpeta + Tamulpur,2643697,regrouped
+740,279,Eastern West Khasi Hills + South West Khasi Hills + West Khasi Hills,383461,regrouped
+741,225,Gangtok + Pakyong,283583,regrouped
+742,228,Gyalshing + Soreng,136435,regrouped
+743,743,Parvathipuram Manyam,925340,recount
+744,744,Anakapalli,1727000,recount
+745,745,Alluri Sitharama Raju,953960,recount
+746,746,Kakinada,2092300,recount
+747,747,Dr BR Ambedkar Konaseema,1719093,recount
+748,748,Eluru,2071700,recount
+749,749,NTR,2218591,recount
+750,750,Bapatla,1587000,recount
+751,751,Palnadu,2042000,recount
+752,752,Tirupati,2196984,recount
+753,753,Annamayya,1697308,recount
+754,754,Sri Sathya Sai,1840043,recount
+755,755,Nandyal,1781777,recount
+756,280,Bajali + Baksa + Barpeta + Tamulpur,2643697,regrouped
+757,244,Chumoukedima + Dimapur + Kohima + Niuland + Tseminyu + Wokha,813142,regrouped
+758,244,Chumoukedima + Dimapur + Kohima + Niuland + Tseminyu + Wokha,813142,regrouped
+759,388,Khairagarh Chhuikhadan Gandai + Mohla Manpur Ambagarh Chouki + Rajnandgaon,1537133,regrouped
+760,384,Korea + Manendragarh Chirmiri Bharatpur,658917,regrouped
+761,388,Khairagarh Chhuikhadan Gandai + Mohla Manpur Ambagarh Chouki + Rajnandgaon,1537133,regrouped
+762,379,Janjgir Champa + Sakti,1619707,regrouped
+763,386,Balodabazar Bhatapara + Gariyaband + Raigarh + Raipur + Sarangarh Bilaigarh,5557856,regrouped
+764,244,Chumoukedima + Dimapur + Kohima + Niuland + Tseminyu + Wokha,813142,regrouped
+765,249,Kiphire + Noklak + Shamator + Tuensang,270600,regrouped
+766,424,Mauganj + Rewa,2365106,regrouped
+767,91,Bharatpur + Deeg,2548462,regrouped
+768,110,Didwana Kuchaman + Nagaur,3307743,regrouped
+770,87,Alwar + Jaipur + Khairthal Tijara + Kotputli Behror,10300357,regrouped
+772,103,Jaisalmer + Jodhpur + Phalodi,4357084,regrouped
+774,86,Ajmer + Beawar + Pali,4620625,regrouped
+775,90,Balotra + Barmer,2603751,regrouped
+777,117,Salumbar + Udaipur,3068420,regrouped
+782,87,Alwar + Jaipur + Khairthal Tijara + Kotputli Behror,10300357,regrouped
+784,426,Maihar + Satna,2228935,regrouped
+785,399,Chhindwara + Pandhurna,2090922,regrouped
+786,236,Kamle + Keyi Panyor + Lower Subansiri + Papum Pare + Upper Subansiri,343051,regrouped
+787,231,Bichom + East Kameng + Pakke Kessang + West Kameng,162637,regrouped
+788,248,Meluri + Phek,163418,regrouped
+789,441,Banas Kantha + Vav Tharad,3120506,regrouped
+794,77,Delhi,16787941,state
+795,77,Delhi,16787941,state
+796,77,Delhi,16787941,state
+998,998,Mirpur + Muzaffarabad,,regrouped
+999,998,Mirpur + Muzaffarabad,,regrouped

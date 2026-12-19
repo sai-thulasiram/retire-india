@@ -1,7 +1,7 @@
 # RetireWhere: product and technical spec
 
 **Site:** https://retirewhere.in · **Repo:** github.com/sai-thulasiram/retire-india · **Owner:** Sai
-**Status:** v0.3, live. 281 towns, 265 ranked on 6 of 7 pillars (cost not yet live).
+**Status:** v0.3, live. 281 towns, 280 ranked on 6 of 7 pillars (cost not yet live).
 **This file is the single source of truth.** Work items are GitHub issues #1–#10, each citing a section below. New sessions: read CLAUDE.md first. Update it in the same commit as any change to scoring, data sources, pages or workflows. README.md covers only how to run and deploy.
 
 ---
@@ -34,7 +34,7 @@ User reviews or forums. Real-estate listings. Neighbourhood-level detail inside 
 ### 2.1 Where the list comes from
 A town is included if it has a **CPCB air-quality monitor** with enough readings (§4.1). Air quality is the anchor pillar, and CPCB coverage is what makes a town comparable.
 
-Funnel, as of Dec 2026: 328 CPCB city names → 255 with readings → 281 towns after merges and overrides → **265 ranked**.
+Funnel, as of Dec 2026: 328 CPCB city names → 255 with readings → 281 towns after merges and overrides → **280 ranked**.
 
 ### 2.2 Matching a CPCB name to a place (`towns.py`)
 Order of resolution: `town_overrides.csv` → exact GeoNames name (15k and 1k caches) → alias / old spelling.
@@ -121,7 +121,12 @@ A pillar is **live** once at least **90%** of towns have it (`LIVE_PILLAR_SHARE 
 ### 4.2 Safety rules
 - **Assigning a district:** town → district by point-in-polygon (TopoJSON, STRtree).
 - **Rates:** per lakh people, averaged over 2023–2024, using Census 2011 population.
-- **Districts created after 2011:** have no reliable population base, so the town gets a note and no rate.
+- **Same ground for crimes and people.** NCRB counts crime for today's districts; the population is from 2011. Every district therefore belongs to a unit (`district_units.csv`), and the rate is the unit's crimes over the unit's 2011 population:
+  - `own`: not split since 2011.
+  - `regrouped`: every district carved from the same 2011 districts, added back together. A new district is linked to each 2011 district that held at least 10% of its area. Towns in one unit share one rate, and the page names the districts.
+  - `recount`: Andhra Pradesh's 26 districts use the 2011 population recounted at the 2022 reorganisation. Adding districts back together there would merge most of the state. The 26 figures add up to the state total within 194 people.
+  - `state`: Delhi as a whole. The district file holds about 91% of the murders in Delhi's official total, so its rates are labelled minimums.
+- **Check:** unit populations must add up to the Census 2011 total within 0.1% (a test).
 
 ### 4.3 Healthcare rules (current)
 - **Source:** about 56,600 OSM objects tagged `amenity=hospital` or `healthcare=hospital`. Building outlines are reduced to their centre and duplicates removed.
@@ -197,7 +202,7 @@ The LangGraph state carries Parquet paths, not DataFrames (needed for checkpoint
 |---|---|
 | `fetch-air` | Download the CPCB bulletin archive (~22 MB) and station AQI (~31 MB) |
 | `air-age` | Print the age in days of the newest published reading |
-| `prepare-safety DIR` | Map towns to districts; extract NCRB rates from an india-crime-atlas checkout |
+| `prepare-safety DIR MAPS` | Map towns to districts, extract NCRB counts and build district units, from checkouts of india-crime-atlas and datameet/maps |
 | `fetch-airports` | Refresh the airport list |
 | `fetch-climate` | Open-Meteo, resumable, paced, stops on HTTP 429, at most 180 towns per run |
 | `fetch-healthcare` | Geofabrik + osmium (falls back to Overpass tiles if osmium is missing) |
@@ -313,6 +318,7 @@ No official town-level cost data exists for most of the 281 towns. Build a label
 ---
 
 ## 10. Change log
+- **2026-12-19 (safety):** crimes and population now cover the same area. Before, a district split after 2011 had its smaller area's crimes divided by the undivided population, which understated its rate, and the 15 towns in newly formed districts had no rate. All 281 towns now have one.
 - **2026-12-19 (air and site fixes, issues #1–#4):**
   - Air extended from 2026-10-25 to 2026-11-30 with station AQI; match gate, no-backwards check and stale-air alert.
   - No nightly commit or deploy when the data has not changed. The Monday refresh now commits the pages too, and a failed refresh is reported.

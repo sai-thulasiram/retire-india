@@ -15,7 +15,8 @@ python -m retire build              # or: python -m retire graph   (LangGraph)
 
 # Safety (only after adding towns): needs a checkout of the district data
 git clone --depth 1 https://github.com/hahaharshil/india-crime-atlas /tmp/atlas
-python -m retire prepare-safety /tmp/atlas && python -m retire build
+git clone --depth 1 https://github.com/datameet/maps /tmp/maps     # 2011 district boundaries
+python -m retire prepare-safety /tmp/atlas /tmp/maps && python -m retire build
 python -m retire review             # towns needing a human decision
 python -m pytest -q
 
