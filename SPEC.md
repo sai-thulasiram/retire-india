@@ -2,7 +2,7 @@
 
 **Site:** https://retirewhere.in · **Repo:** github.com/sai-thulasiram/retire-india · **Owner:** Sai
 **Status:** v0.3, live. 281 towns, 265 ranked on 6 of 7 pillars (cost not yet live).
-**This file is the single source of truth.** Update it in the same commit as any change to scoring, data sources, pages or workflows. README.md covers only how to run and deploy.
+**This file is the single source of truth.** Work items are GitHub issues #1–#10, each citing a section below. New sessions: read CLAUDE.md first. Update it in the same commit as any change to scoring, data sources, pages or workflows. README.md covers only how to run and deploy.
 
 ---
 
@@ -306,7 +306,7 @@ No official town-level cost data exists for most of the 281 towns. Build a label
 ---
 
 ## 10. Change log
-- **2026-12-19:** spec created; consolidates all decisions to date.
+- **2026-12-19:** spec created; consolidates all decisions to date. CLAUDE.md and issues #1–#10 added for new sessions.
 - **2026-12-09:** healthcare live (Geofabrik + osmium, 56,644 hospitals); climate live (281/281).
 - **2026-12-07:**
   - Live-pillar threshold raised 50% → 90%.
