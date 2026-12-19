@@ -2,30 +2,7 @@
 
 An interactive map that ranks Indian towns for retirement on measured data, with user-set priorities and a source and date behind every number.
 
-**Spec:** product, data sources, scoring rules, known issues and roadmap are in [SPEC.md](SPEC.md). This README covers only running and deploying.
-
-## Layout
-
-```
-pipeline/            Python data pipeline (deterministic scoring + LangGraph orchestration)
-  retire/
-    air.py           CPCB AQI indicators (12-month window, 3-year monthly profile)
-    safety.py        NCRB district crime per lakh (violent, property); town -> district by point-in-polygon
-    towns.py         CPCB city -> GeoNames coordinates + state; ambiguous matches go to review
-    climate.py       Open-Meteo ERA5 history -> hot days, muggy days, cold nights   (run locally)
-    healthcare.py    OSM hospitals within 15/30 km via Overpass                    (run locally)
-    cost.py          Monthly budget from data/manual/cost_inputs.csv (human-collected)
-    score.py         Fixed-benchmark scoring (percentile only for crime); coverage rule; no LLM
-    pages.py         Static crawlable pages: /town/<id>/, /state/<id>/, /towns/, sitemap.xml
-    build.py         ingest -> resolve -> compute -> validate -> export
-    graph.py         Same steps as a LangGraph StateGraph with a human-review interrupt
-  data/manual/       town_overrides.csv (HITL fixes), cost_inputs.csv, cpcb_city_state.csv
-  data/processed/    review_queue.csv (towns waiting for a human)
-  tests/
-site/                Static site, no build step (Cloudflare Pages output directory)
-  index.html, app.js, styles.css, data/towns.json, _headers
-.github/workflows/   Weekly refresh: fetch AQI, test, rebuild, commit (Pages redeploys)
-```
+**Spec:** product, data sources, scoring rules, known issues and roadmap are in [SPEC.md](SPEC.md). This README covers only running and deploying. Data licences are in [DATA_LICENSES.md](DATA_LICENSES.md).
 
 ## Run the pipeline
 
@@ -33,18 +10,19 @@ site/                Static site, no build step (Cloudflare Pages output directo
 cd pipeline
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python -m retire fetch-air          # ~22 MB CSV from GitHub
+python -m retire fetch-air          # ~54 MB from GitHub: bulletin archive + station AQI
 python -m retire build              # or: python -m retire graph   (LangGraph)
 
 # Safety (only after adding towns): needs a checkout of the district data
 git clone --depth 1 https://github.com/hahaharshil/india-crime-atlas /tmp/atlas
-python -m retire prepare-safety /tmp/atlas && python -m retire build
+git clone --depth 1 https://github.com/datameet/maps /tmp/maps     # 2011 district boundaries
+python -m retire prepare-safety /tmp/atlas /tmp/maps && python -m retire build
 python -m retire review             # towns needing a human decision
 python -m pytest -q
 
-# Next pillars (slow, cached, polite to free APIs):
-python -m retire fetch-climate      # ~230 calls to Open-Meteo, 1 s apart
-python -m retire fetch-healthcare   # ~230 Overpass queries, 2 s apart
+# Slow downloads: normally left to the collect-data workflow
+python -m retire fetch-climate      # Open-Meteo, resumable, paced under the free limits
+python -m retire fetch-healthcare   # Geofabrik India extract; needs osmium-tool
 python -m retire build
 ```
 
@@ -62,8 +40,8 @@ cd site && python -m http.server 8000   # open http://localhost:8000
 
 `wrangler.jsonc` serves `./site` as static assets. Two workflows:
 
-- `deploy.yml`: tests and deploys on every push to `main`; Mondays it refreshes AQI first. Finishes in a few minutes.
-- `collect-data.yml`: nightly, the slow downloads. Climate (Open-Meteo, resumable and paced under the free limits, so the first fill takes two nights) and hospitals (all of India from OpenStreetMap in one request, refreshed on the 1st). Commits `pipeline/data/derived/` and starts a deploy. Run it by hand from Actions → collect-data → Run workflow.
+- `deploy.yml`: tests and deploys on every push to `main`; Mondays it refreshes AQI first and commits the result. Finishes in a few minutes.
+- `collect-data.yml`: nightly, the slow downloads. Climate (Open-Meteo, resumable and paced under the free limits) and hospitals (all of India from OpenStreetMap in one request, refreshed on the 1st). Commits and starts a deploy only if the data changed, and opens an issue when air data is over 30 days old. Run it by hand from Actions → collect-data → Run workflow.
 
 One-time setup:
 
@@ -83,26 +61,3 @@ Connecting retirewhere.in (routes are already in `wrangler.jsonc`):
 5. Then set `workers_dev` to `false`, drop `CF_BEACON_TOKEN` (Web Analytics auto-setup covers the zone), and submit `https://retirewhere.in/sitemap.xml` to Google Search Console and Bing Webmaster Tools.
 
 Local preview: `cd site && python -m http.server 8000`, or `npx wrangler dev`.
-
-## Map and boundaries
-
-Production uses OpenFreeMap vector tiles. The client **removes all boundary layers**: under India's 2021 geospatial guidelines, political maps must use Survey of India boundaries, which OSM-based tiles do not guarantee. The site shows towns only, with no borders. If tiles fail to load, towns are drawn on a plain background with labels for the largest cities.
-
-## UX decisions (from research)
-
-- Map first on every screen; standard 15 px type (browser zoom handles larger text); dark theme with a teal accent, following the owner's reference.
-- Desktop: docked ranked-list panel beside a full-height map, synced (hover highlights, click opens the town).
-- Phone: map on top, ranked list in a bottom sheet below it (not overlapping, so the map never hides behind it); tap to expand.
-- Ranking changes are announced to screen readers (avoids "change blindness").
-- Missing data is shown as a hatched gap with an explanation, never as a zero or an estimate.
-
-## Roadmap
-
-- [x] Safety pillar from NCRB district data
-- [ ] Run climate and healthcare fetchers; review OSM hospital coverage in 10 known towns
-- [ ] Resolve the 41-town review queue
-- [ ] Replace population with WorldPop/GHSL density for crowding
-- [ ] Cost inputs for 15 metros + resident checks; then scale by CPI
-- [ ] Static per-town pages for SEO (`/town/<id>/`)
-- [ ] LangGraph nodes: grounded town summaries with a critic, read-only research agent
-- [ ] Domain, analytics, launch

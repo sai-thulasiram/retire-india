@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Best places to retire in Meghalaya: 1 towns compared | RetireWhere</title>
-<meta name="description" content="1 towns in Meghalaya ranked for retirement on measured air quality, registered crime, airport distance and town size, with sources.">
+<title>Best places to retire in Meghalaya: 1 town compared | RetireWhere</title>
+<meta name="description" content="1 town in Meghalaya ranked for retirement on measured air quality, registered crime, healthcare, climate, airport distance and town size, with sources.">
 <link rel="canonical" href="https://retirewhere.in/state/meghalaya/">
-<meta property="og:title" content="Best places to retire in Meghalaya: 1 towns compared | RetireWhere">
-<meta property="og:description" content="1 towns in Meghalaya ranked for retirement on measured air quality, registered crime, airport distance and town size, with sources.">
+<meta property="og:title" content="Best places to retire in Meghalaya: 1 town compared | RetireWhere">
+<meta property="og:description" content="1 town in Meghalaya ranked for retirement on measured air quality, registered crime, healthcare, climate, airport distance and town size, with sources.">
 <meta property="og:url" content="https://retirewhere.in/state/meghalaya/">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#3ea3a6">
@@ -22,17 +22,18 @@
   <nav class="nav" aria-label="Main"><a href="/#map">Map</a><a href="/#compare">Compare</a><a href="/towns/">All towns</a><a href="/#method">Method</a></nav>
 </header>
 <main class="page">
-<nav class="note"><a href="/towns/">All towns</a> › Meghalaya</nav><h1>Best places to retire in Meghalaya</h1><p class="lead">1 towns in Meghalaya with measured data, ranked with equal weights on clean air, safety, healthcare nearby, airport nearby, less crowded, comfortable climate. Change the weights on the <a href="/#map">map</a>.</p><div class="scroll"><table class="cmp"><thead><tr><th>#</th><th>Town</th><th>Overall</th><th>Clean air</th><th>Safety</th><th>Healthcare nearby</th><th>Airport nearby</th><th>Less crowded</th><th>Comfortable climate</th><th>Avg AQI</th><th>Airport km</th></tr></thead><tbody><tr><td>1</td><td><a href="/town/shillong/">Shillong</a></td><td>81</td><td>94.0</td><td>48.0</td><td>70.0</td><td>98.0</td><td>91.0</td><td>86.0</td><td>38</td><td>18</td></tr></tbody></table></div>
+<nav class="note"><a href="/towns/">All towns</a> › Meghalaya</nav><h1>Best places to retire in Meghalaya</h1><p class="lead">1 town in Meghalaya with measured data, ranked with equal weights on clean air, safety, healthcare nearby, airport nearby, less crowded, comfortable climate. Change the weights on the <a href="/#map">map</a>.</p><div class="scroll"><table class="cmp"><thead><tr><th>#</th><th>Town</th><th>Overall</th><th>Clean air</th><th>Safety</th><th>Healthcare nearby</th><th>Airport nearby</th><th>Less crowded</th><th>Comfortable climate</th><th>Avg AQI</th><th>Airport km</th></tr></thead><tbody><tr><td>1</td><td><a href="/town/shillong/">Shillong</a></td><td>81</td><td>92.0</td><td>49.0</td><td>70.0</td><td>98.0</td><td>91.0</td><td>86.0</td><td>43</td><td>18</td></tr></tbody></table></div>
 <p class="note" style="margin-top:2.5rem">Information, not medical, financial or legal advice. <a href="/#method">How we score</a> · <a href="https://github.com/sai-thulasiram/retire-india/issues/new">Report a correction</a></p>
 </main>
 <script>
 // Keep the shared "compare" list (same storage as the map page) and page analytics.
+if(window.gtag)gtag('event','page_view',{page_location:location.href,page_title:document.title});
 (function(){
   var b=document.getElementById('cmpBtn'); if(!b) return;
   var id=b.dataset.id, k='rm.compare', get=function(){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return []}};
   var paint=function(){var on=get().indexOf(id)>=0; b.textContent=on?'Remove from compare':'Add to compare'; b.classList.toggle('primary',!on);};
   b.addEventListener('click',function(){var c=get(), i=c.indexOf(id); if(i>=0)c.splice(i,1); else {c.push(id); if(c.length>3)c.shift();} try{localStorage.setItem(k,JSON.stringify(c))}catch(e){} paint(); if(window.gtag)gtag('event','compare_toggle',{town:id});});
-  paint(); if(window.gtag)gtag('event','page_view',{page_location:location.href,page_title:document.title});
+  paint();
 })();
 </script>
 </body>

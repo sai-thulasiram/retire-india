@@ -16,6 +16,10 @@ AQI_BULLETINS_URL = (
     "data/Processed/AllIndiaBulletinsMaster2026_openrefined.csv"
 )
 AQI_BULLETINS_FILE = RAW / "aqi_bulletins.csv"
+# Second source for the days after the bulletin archive ends (it is updated by hand, months apart).
+AQI_STATIONS_URL = "https://raw.githubusercontent.com/Vonter/india-cpcb-aqi/main/data/cpcb-aqi.parquet"
+AQI_STATIONS_FILE = RAW / "cpcb_station_aqi.parquet"
+STATION_NAMES_FILE = MANUAL / "station_city_names.csv"   # station-file city -> bulletin city, where they differ
 CITY_STATE_FILE = MANUAL / "cpcb_city_state.csv"      # CPCB city -> state (ODbL, Vonter/india-cpcb-aqi)
 TOWN_OVERRIDES_FILE = MANUAL / "town_overrides.csv"   # human-approved fixes (HITL output)
 REVIEW_QUEUE_FILE = PROCESSED / "review_queue.csv"    # low-confidence matches waiting for a human
@@ -31,6 +35,11 @@ SOURCES = {
         "name": "CPCB daily AQI bulletins, compiled by UrbanEmissions.info",
         "url": "https://github.com/urbanemissions-info/AQI_bulletins",
         "licence": "GODL-India (data), GPL-3.0 (parser)",
+    },
+    "air_recent": {
+        "name": "CPCB 4 pm station AQI averaged by city, for days after the bulletin archive ends, compiled by Vonter/india-cpcb-aqi",
+        "url": "https://github.com/Vonter/india-cpcb-aqi",
+        "licence": "ODbL 1.0",
     },
     "geo": {
         "name": "GeoNames cities (population >= 15,000) via geonamescache",
@@ -58,7 +67,7 @@ SOURCES = {
         "licence": "CC BY 4.0",
     },
     "healthcare": {
-        "name": "OpenStreetMap hospitals via Overpass API",
+        "name": "OpenStreetMap hospitals (Geofabrik India extract)",
         "url": "https://www.openstreetmap.org/",
         "licence": "ODbL 1.0",
     },
@@ -72,6 +81,11 @@ AIR_STALE_DAYS = 60            # window ending this long before the newest bulle
 AIR_MAX_AGE_YEARS = 4          # ignore windows that ended more than 4 years before the newest bulletin
 EXCLUDED_MONITORS_FILE = MANUAL / "excluded_monitors.csv"   # industrial sites, city neighbourhoods
 MONITOR_MERGES_FILE = MANUAL / "monitor_merges.csv"         # several monitors -> one town
+AIR_ALERT_DAYS = 30            # collect-data opens a GitHub issue when the newest reading is older than this
+# A town is extended with station readings only if they reproduce its own bulletins where both exist.
+AIR_MATCH_TOLERANCE = 2        # AQI points
+AIR_MATCH_SHARE = 0.95         # share of overlapping days within the tolerance
+AIR_MATCH_MIN_DAYS = 30        # overlapping days needed in the archive's last 12 months
 AIR_BAD_THRESHOLD = 200        # AQI > 200 = "Poor" or worse on the CPCB scale
 
 # --- Pillar indicators ---------------------------------------------------------

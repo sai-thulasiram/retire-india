@@ -1,7 +1,7 @@
 # RetireWhere: product and technical spec
 
 **Site:** https://retirewhere.in · **Repo:** github.com/sai-thulasiram/retire-india · **Owner:** Sai
-**Status:** v0.3, live. 281 towns, 265 ranked on 6 of 7 pillars (cost not yet live).
+**Status:** v0.3, live. 281 towns, 280 ranked on 6 of 7 pillars (cost not yet live).
 **This file is the single source of truth.** Work items are GitHub issues #1–#10, each citing a section below. New sessions: read CLAUDE.md first. Update it in the same commit as any change to scoring, data sources, pages or workflows. README.md covers only how to run and deploy.
 
 ---
@@ -34,7 +34,7 @@ User reviews or forums. Real-estate listings. Neighbourhood-level detail inside 
 ### 2.1 Where the list comes from
 A town is included if it has a **CPCB air-quality monitor** with enough readings (§4.1). Air quality is the anchor pillar, and CPCB coverage is what makes a town comparable.
 
-Funnel, as of Dec 2026: 328 CPCB city names → 255 with readings → 281 towns after merges and overrides → **265 ranked**.
+Funnel, as of Dec 2026: 328 CPCB city names → 255 with readings → 281 towns after merges and overrides → **280 ranked**.
 
 ### 2.2 Matching a CPCB name to a place (`towns.py`)
 Order of resolution: `town_overrides.csv` → exact GeoNames name (15k and 1k caches) → alias / old spelling.
@@ -97,13 +97,14 @@ A pillar is **live** once at least **90%** of towns have it (`LIVE_PILLAR_SHARE 
 
 | Pillar | Source | Licence | Period | Refresh | Module |
 |---|---|---|---|---|---|
-| Air | CPCB daily AQI bulletins via UrbanEmissions.info (`AllIndiaBulletinsMaster2026_openrefined.csv`) | GODL-India | Latest 12 months per town | Nightly fetch | `air.py` |
+| Air | CPCB daily AQI bulletins via UrbanEmissions.info (`AllIndiaBulletinsMaster2026_openrefined.csv`) | GODL-India | Latest 12 months per town | Nightly fetch; upstream updates by hand, months apart | `air.py` |
+| Air, days after the archive ends | CPCB 4 pm station AQI averaged by city, via Vonter/india-cpcb-aqi (`data/cpcb-aqi.parquet`) | ODbL | After the last bulletin in the archive | Nightly fetch; upstream updates irregularly | `air.py` |
 | Towns | GeoNames via geonamescache | CC BY 4.0 | — | Static | `towns.py` |
 | Town → state | Vonter/india-cpcb-aqi station list | ODbL | — | Static | `cpcb_city_state.csv` |
 | Safety | NCRB Crime in India, district tables (via hahaharshil/india-crime-atlas); Census 2011 population | Govt of India | 2023–2024 | Yearly, manual (`prepare-safety`) | `safety.py` |
 | Airport | OurAirports | Public domain | — | Manual (`fetch-airports`) | `airports.py` |
 | Climate | Open-Meteo historical archive | CC BY 4.0 | 2024-01-01 – 2025-12-31 | Done; reruns only for new towns | `climate.py` |
-| Healthcare | OpenStreetMap hospitals: Geofabrik India extract, filtered with osmium-tool | ODbL | Monthly | 1st of month | `healthcare.py` |
+| Healthcare | OpenStreetMap hospitals: Geofabrik India extract, filtered with osmium-tool | ODbL | Monthly snapshot | 1st of month | `healthcare.py` |
 | Cost | Not yet collected (§8.2) | — | — | — | `cost.py` |
 
 ### 4.1 Air rules
@@ -111,10 +112,21 @@ A pillar is **live** once at least **90%** of towns have it (`LIVE_PILLAR_SHARE 
 - **Older readings:** a window ending more than 60 days before the newest bulletin is flagged `stale`, and the town page says so.
 - **Monthly profile:** the average of the 3 years up to the town's last reading.
 
+- **Two sources.** The bulletin archive always wins. Days after it ends come from station AQI: the mean of a city's 4 pm station values, which is how the bulletin is made. Checked on 153,000 city-days from 2025-01 to 2026-10: within 1 AQI point on 99% of them, no bias.
+- **Match gate:** a town is extended only if its station values are within 2 points of its own bulletins on at least 95% of at least 30 overlapping days in the archive's last 12 months. Others keep their last bulletin (today: Pune and Pimpri-Chinchwad, whose stations were regrouped, and towns with little overlap).
+- **Name differences** are in `station_city_names.csv`. The station file lists both Aurangabads under Bihar; they are split by the board running the monitor (BSPCB or MPCB).
+- **Never backwards:** a build whose newest reading is older than the published one fails validation (`build --force` overrides).
+- **Alert:** `collect-data` opens one issue when the newest reading is over 30 days old, and closes it when fresh data arrives.
+
 ### 4.2 Safety rules
 - **Assigning a district:** town → district by point-in-polygon (TopoJSON, STRtree).
 - **Rates:** per lakh people, averaged over 2023–2024, using Census 2011 population.
-- **Districts created after 2011:** have no reliable population base, so the town gets a note and no rate.
+- **Same ground for crimes and people.** NCRB counts crime for today's districts; the population is from 2011. Every district therefore belongs to a unit (`district_units.csv`), and the rate is the unit's crimes over the unit's 2011 population:
+  - `own`: not split since 2011.
+  - `regrouped`: every district carved from the same 2011 districts, added back together. A new district is linked to each 2011 district that held at least 10% of its area. Towns in one unit share one rate, and the page names the districts.
+  - `recount`: Andhra Pradesh's 26 districts use the 2011 population recounted at the 2022 reorganisation. Adding districts back together there would merge most of the state. The 26 figures add up to the state total within 194 people.
+  - `state`: Delhi as a whole. The district file holds about 91% of the murders in Delhi's official total, so its rates are labelled minimums.
+- **Check:** unit populations must add up to the Census 2011 total within 0.1% (a test).
 
 ### 4.3 Healthcare rules (current)
 - **Source:** about 56,600 OSM objects tagged `amenity=hospital` or `healthcare=hospital`. Building outlines are reduced to their centre and duplicates removed.
@@ -130,7 +142,7 @@ A pillar is **live** once at least **90%** of towns have it (`LIVE_PILLAR_SHARE 
 - **Front end:** static HTML, CSS and vanilla JS with no build step.
 - **Map:** MapLibre GL 4.7.1 (jsdelivr) with the OpenFreeMap dark style. All boundary layers are removed.
 - **Fallback:** if the style fails (12 s), towns are drawn on a plain background.
-- **Hosting:** Cloudflare Workers static assets (`wrangler.jsonc`, `not_found_handling: single-page-application`), on the routes retirewhere.in and www.retirewhere.in.
+- **Hosting:** Cloudflare Workers static assets (`wrangler.jsonc`, `not_found_handling: 404-page`), on the routes retirewhere.in and www.retirewhere.in.
 
 ### 5.2 Pages and routes
 
@@ -142,7 +154,8 @@ A pillar is **live** once at least **90%** of towns have it (`LIVE_PILLAR_SHARE 
 | `/town/<id>/` | Static, crawlable town page: scores, "Why consider" and "What to watch out for" (from data), air and temperature charts, nearby hospitals, sources. JSON-LD for the place and breadcrumbs |
 | `/state/<id>/` | Towns in a state |
 | `/towns/` | All towns A–Z |
-| `/sitemap.xml`, `/robots.txt` | Generated by `pages.py` |
+| `/sitemap.xml`, `/404.html` | Generated by `pages.py`. Unknown addresses return a real 404 |
+| `/robots.txt` | Static |
 
 `#town-x` redirects to `/town/x/`.
 
@@ -187,38 +200,37 @@ The LangGraph state carries Parquet paths, not DataFrames (needed for checkpoint
 ### 6.2 Commands (`python -m retire …`)
 | Command | Purpose |
 |---|---|
-| `fetch-air` | Download the CPCB bulletin archive (~22 MB) |
-| `prepare-safety DIR` | Map towns to districts; extract NCRB rates from an india-crime-atlas checkout |
+| `fetch-air` | Download the CPCB bulletin archive (~22 MB) and station AQI (~31 MB) |
+| `air-age` | Print the age in days of the newest published reading |
+| `prepare-safety DIR MAPS` | Map towns to districts, extract NCRB counts and build district units, from checkouts of india-crime-atlas and datameet/maps |
 | `fetch-airports` | Refresh the airport list |
 | `fetch-climate` | Open-Meteo, resumable, paced, stops on HTTP 429, at most 180 towns per run |
 | `fetch-healthcare` | Geofabrik + osmium (falls back to Overpass tiles if osmium is missing) |
-| `build` / `graph [--ask]` | Build the site data |
+| `build [--force]` / `graph [--ask]` | Build the site data. Both exit with an error if validation fails |
 | `review` | Print the review queue |
 
-Tests: `cd pipeline && python -m pytest -q`. There are 16 tests, covering scoring, coverage gating, the live-pillar threshold, safety, airports, the healthcare parsers and tile coverage.
+Tests: `cd pipeline && python -m pytest -q`. They cover scoring, coverage gating, the live-pillar threshold, air sources, safety, airports, the healthcare parsers and tile coverage.
 
 ### 6.3 CI (GitHub Actions)
 - **`deploy.yml` (build-and-deploy):**
   - Triggers: every push to main, Mondays 07:01 IST (refresh AQI and rebuild), or manual.
-  - Steps: test → inject analytics → deploy with `cloudflare/wrangler-action@v4`.
+  - Steps: refresh (Mondays) → test → commit refreshed data and pages → inject analytics → deploy with `cloudflare/wrangler-action@v4`.
   - Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
 - **`collect-data.yml`:**
   - Triggers: nightly at 02:31 IST, or manual (inputs: climate, healthcare).
-  - Steps: fetch-air → hospitals (on the 1st, or if missing) → climate (resumable) → rebuild → commit `pipeline/data/derived/` (always, even if the rebuild fails) → start deploy.
+  - Steps: fetch-air → hospitals (on the 1st, or if missing) → climate (resumable) → rebuild → commit `pipeline/data/derived/` (always, even if the rebuild fails) → start deploy only if something was committed → stale-air alert.
+  - `meta.generated` and the sitemap `lastmod` are the date the data last changed, so a night with nothing new produces no commit and no deploy.
 - **Derived data committed to the repo:** `pipeline/data/derived/healthcare.json`, `climate.json`. Raw downloads are not committed.
 
 ---
 
 ## 7. Known issues (Dec 2026)
 
-1. **The air data is stalling.** The upstream archive's newest bulletin is **2026-10-25**, nearly two months old. If UrbanEmissions stops updating the 2026 file, every town will drift to "older readings". *Action:* check whether upstream moved to a new file, and add a fallback (CPCB's own bulletin PDFs, or the data.gov.in real-time AQI API) plus an alert when the newest bulletin is more than 30 days old.
-2. **Commits and deploys every night with no real change.** Only `generated` dates and sitemap `lastmod` change. *Action:* skip the commit when only dates changed, and set sitemap `lastmod` from the data date, not the build date.
-3. **Homepage copy is outdated.** The meta description, OG description and lead text mention only air, crime and town size, but healthcare, airports and climate are live too.
-4. **README is outdated.** It describes v0.2 (228 towns, Overpass healthcare, an old roadmap). It should keep only run and deploy steps and link here.
-5. **`config.SOURCES["healthcare"]` still names Overpass.** It should name the Geofabrik extract.
-6. **Crowding uses city population**, not density. It's an interim proxy, labelled "interim" on the site.
-7. **Distances are straight lines**, not road distances. Labelled on the site.
-8. **Safety uses Census 2011 population** for 2023–24 crime, which inflates rates where population grew. A district-level reality: no newer official base exists.
+1. **Both air sources are updated by hand.** The bulletin archive went from 8 January to 1 November 2026 without an update. Station AQI (§4.1) now covers the gap, currently to 2026-11-30, but it is also irregular. CPCB's old bulletin-PDF addresses now redirect to its homepage, so PDFs are not a fallback; the data.gov.in real-time API (needs a key, has no history) is the remaining option.
+2. **`townPage()` in `app.js` and its helpers are unused** since town pages became static. Safe to delete.
+3. **Crowding uses city population**, not density. It's an interim proxy, labelled "interim" on the site.
+4. **Distances are straight lines**, not road distances. Labelled on the site.
+5. **Safety uses Census 2011 population** for 2023–24 crime, which inflates rates where population grew. A district-level reality: no newer official base exists.
 
 ---
 
@@ -306,6 +318,12 @@ No official town-level cost data exists for most of the 281 towns. Build a label
 ---
 
 ## 10. Change log
+- **2026-12-19 (safety):** crimes and population now cover the same area. Before, a district split after 2011 had its smaller area's crimes divided by the undivided population, which understated its rate, and the 15 towns in newly formed districts had no rate. All 281 towns now have one.
+- **2026-12-19 (air and site fixes, issues #1–#4):**
+  - Air extended from 2026-10-25 to 2026-11-30 with station AQI; match gate, no-backwards check and stale-air alert.
+  - No nightly commit or deploy when the data has not changed. The Monday refresh now commits the pages too, and a failed refresh is reported.
+  - Homepage, state pages, method page, README and the healthcare source brought up to date.
+  - Fixed: page views were not recorded on state and "All towns" pages; towns with unknown population passed the town-size filter; blank cells were highlighted as best in Compare; unknown addresses returned the homepage with status 200; Kohima and Puducherry had no state.
 - **2026-12-19:** spec created; consolidates all decisions to date. CLAUDE.md and issues #1–#10 added for new sessions.
 - **2026-12-09:** healthcare live (Geofabrik + osmium, 56,644 hospitals); climate live (281/281).
 - **2026-12-07:**

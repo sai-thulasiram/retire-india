@@ -1,0 +1,7 @@
+station_city,station_contains,cpcb_name,note
+Aurangabad,BSPCB,Aurangabad (Bihar),station file lists both Aurangabads under Bihar; split by the board that runs the monitor
+Aurangabad,MPCB,Aurangabad (Maharashtra),see above
+Byrnihat,Meghalaya PCB,Byrnihat (Meghalaya),two monitors under one name
+Fatehpur Sikri,,Fatehpur sikri,spelling
+Vasai-Virar,,Virar,spelling
+Yamuna Nagar,,Yamunanagar,spelling

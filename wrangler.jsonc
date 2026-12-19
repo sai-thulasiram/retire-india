@@ -5,7 +5,7 @@
   "compatibility_date": "2025-09-01",
   "assets": {
     "directory": "./site",
-    "not_found_handling": "single-page-application",
+    "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
   // retirewhere.in must be an active zone in this Cloudflare account, or deploy fails on these routes.
