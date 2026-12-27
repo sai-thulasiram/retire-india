@@ -49,7 +49,8 @@ def load_bulletins(path=None) -> pd.DataFrame:
     df["aqi"] = pd.to_numeric(df["aqi"], errors="coerce")
     df = df.dropna(subset=["date", "aqi", "city"])
     df = df[(df.aqi >= 0) & (df.aqi <= 500)]          # CPCB AQI scale is 0-500
-    df = df.drop_duplicates(["date", "city"])[["date", "city", "aqi"]]
+    df = df.drop_duplicates(["date", "city"])
+    df = df.assign(pollutant=df.get("prominent_pollutant"))[["date", "city", "aqi", "pollutant"]]
     if config.AQI_STATIONS_FILE.exists():
         since = df.date.max() - pd.Timedelta(days=config.AIR_WINDOW_DAYS)
         df = extend(df, station_city_daily(config.AQI_STATIONS_FILE, since))
@@ -60,8 +61,29 @@ def load_bulletins(path=None) -> pd.DataFrame:
     if config.MONITOR_MERGES_FILE.exists():           # e.g. two Loni monitors -> one town (daily mean)
         m = pd.read_csv(config.MONITOR_MERGES_FILE)
         df["city"] = df.city.replace(dict(zip(m.cpcb_name, m.merge_into)))
-        df = df.groupby(["date", "city"], as_index=False).agg(aqi=("aqi", "mean"), from_stations=("from_stations", "max"))
+        df = df.groupby(["date", "city"], as_index=False).agg(aqi=("aqi", "mean"), from_stations=("from_stations", "max"),
+                                                              pollutant=("pollutant", lambda p: ", ".join(p.dropna().astype(str)) or None))
     return df
+
+
+DRIVERS = {"pm10": "PM10", "pm25": "PM2.5", "o3": "O3"}
+
+
+def drivers(prof: pd.DataFrame) -> dict:
+    """On days at "Moderate" or worse, which pollutant CPCB names as the main one. Bulletin days only:
+    the station file has no pollutant. A day can name two, so the shares can add up to more than 1."""
+    if "pollutant" not in prof:
+        return {"drivers_days": 0}
+    bad = prof[(prof.aqi > config.AIR_SENSITIVE_THRESHOLD) & prof.pollutant.notna()]
+    out = {"drivers_days": int(len(bad))}
+    if len(bad) < config.AIR_DRIVER_MIN_DAYS:
+        return out
+    p = bad.pollutant.astype(str)
+    for key, name in DRIVERS.items():
+        out[f"drivers_{key}"] = round(float(p.str.contains(name, regex=False).mean()), 2)
+    by_month = bad.date.dt.month.value_counts(normalize=True)
+    out["drivers_months"] = sorted(int(m) for m, s in by_month.nlargest(3).items() if s >= 0.12)
+    return out
 
 
 def indicators(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
@@ -99,6 +121,7 @@ def indicators(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
             "monthly": [None if pd.isna(v) else int(v) for v in monthly],
             "air_window_start": (last - pd.Timedelta(days=config.AIR_WINDOW_DAYS - 1)).date().isoformat(),
             "air_window_end": last.date().isoformat(),
+            **drivers(prof),
             "air_station_days": int(win.from_stations.sum()) if "from_stations" in win else 0,
             "air_stale": bool((newest - last).days > config.AIR_STALE_DAYS),
         }
