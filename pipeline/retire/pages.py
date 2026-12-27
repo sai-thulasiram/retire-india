@@ -99,6 +99,9 @@ def notes(t, med):
             watch.append(f"Air is “Poor” or worse on about {num(a['bad_days'])} days a year, worst in {wm} (average AQI {num(a['worst_month_aqi'])}).")
         elif a["mean_aqi"] > 100:
             watch.append(f"Average AQI is {num(a['mean_aqi'])} ({cat(a['mean_aqi'])[2]}), above the median town ({num(med['aqi'])}).")
+    dr = a.get("drivers") or {}
+    if dr.get("days", 0) >= 60 and (dr.get("pm10") or 0) >= 0.7:
+        watch.append(f"Most of its {num(dr['days'])} days of “Moderate” or worse air in 3 years were driven by dust (PM10).")
     s = P.get("safety")
     if s and s.get("violent_rate") is not None and med["violent"]:
         if s["violent_rate"] <= 0.7 * med["violent"]:
@@ -231,6 +234,35 @@ def facts(rows):
 
 
 # ------------------------------------------------------------------ town page
+DRIVER_TEXT = {
+    "pm10": ("Coarse dust (PM10)", "usually road and construction dust, or dust blown in from dry land"),
+    "pm25": ("Fine particles (PM2.5)", "usually smoke from vehicles, burning and industry"),
+    "o3": ("Ozone", "forms in sunlight from vehicle and industrial gases, highest on hot afternoons"),
+}
+
+
+def breathing_section(a, meta):
+    dr = a.get("drivers") or {}
+    years = meta["air"]["profile_years"]
+    lead = (f"<p>Over the {years} years to {e(a.get('window_end') or meta['air']['window_end'])}, this town had "
+            f"<strong>{num(dr.get('days', 0))} days</strong> of “Moderate” or worse air (AQI above 100). "
+            "That is the level at which CPCB says people with asthma, lung or heart disease may feel breathing discomfort.</p>")
+    if dr.get("pm10") is None:
+        body = lead + "<p>That is too few days to say reliably which pollutant causes them.</p>" if dr.get("days") else             "<p>No days with a named main pollutant are on record for this monitor.</p>"
+    else:
+        rows = [(f"{DRIVER_TEXT[k][0]}<br><small class='muted'>{DRIVER_TEXT[k][1]}</small>", f"{round(dr[k] * 100)}% of those days")
+                for k in sorted(DRIVER_TEXT, key=lambda k: -(dr.get(k) or 0)) if dr.get(k)]
+        months = ", ".join(MONTHS[m - 1] for m in dr.get("months") or [])
+        body = lead + "<p>The main pollutant named on those days:</p>" + facts(rows) + \
+            (f"<p>Most of these days fall in {months}.</p>" if months else "") + \
+            '<p class="note">Some days name two pollutants, so the shares can add up to more than 100%.</p>'
+    return (f'<h2>Breathing and allergies <span class="tag">measured</span></h2>{body}'
+            '<div class="gap">Pollen: no pollen measurements are published for Indian towns, so we can’t show pollen. '
+            'People with pollen allergies should ask local doctors about flowering seasons.</div>'
+            f'<p class="note">Source: CPCB daily bulletins (main pollutant of the day). Days filled from station data carry no '
+            'pollutant and are left out. Information, not medical advice.</p>')
+
+
 def town_page(t, towns, meta, med):
     P, live = t["pillars"], meta["live_pillars"]
     o = overall(t, live)
@@ -263,6 +295,7 @@ def town_page(t, towns, meta, med):
 <p class="note">Source: <a href="{e(meta['sources']['air']['url'])}">{e(meta['sources']['air']['name'])}</a>{station_note}. Most towns have one monitor.{" This monitor has reported patchily or stopped recently, so these are its latest 12 months with at least 6 months of readings." if a.get('stale') else ""}</p></div>
 <div class="card"><h3 style="margin:0">Average AQI by month</h3>{aqi_svg(a['monthly'] or [None]*12)}</div></div>"""
 
+    breathing = breathing_section(a, meta)
     s = P.get("safety")
     if s and s.get("violent_rate") is not None:
         safety = f"""<h2>Safety <span class="tag">registered crime</span></h2>{facts([
@@ -312,7 +345,7 @@ def town_page(t, towns, meta, med):
     same_state = [x for x in towns if x.get("state") == st and x["id"] != t["id"]][:12] if st else []
     statehtml = (f'<h2>Other towns in {e(st)}</h2><div class="chips">' + "".join(f'<a class="chip" href="/town/{e(x["id"])}/">{e(x["name"])}</a>' for x in same_state) + "</div>") if same_state else ""
 
-    body = head + summary + air + safety + f'<div class="grid2">{health}{airport}</div>' + climate + \
+    body = head + summary + air + breathing + safety + f'<div class="grid2">{health}{airport}</div>' + climate + \
         '<h2>Cost of living</h2><div class="gap">Monthly budgets are being collected town by town. We show a gap rather than an estimate.</div>' + \
         size + simhtml + statehtml
 

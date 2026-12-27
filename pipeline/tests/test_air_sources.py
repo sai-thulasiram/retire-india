@@ -78,3 +78,15 @@ def test_every_page_sends_a_page_view_even_without_a_compare_button():
     html = pages.shell("t", "d", "/state/x/", "<h1>x</h1>")
     assert html.index("'page_view'") < html.index("if(!b) return")
     assert len(re.findall("'page_view'", html)) == 1
+
+
+def test_breathing_drivers_count_only_named_days_above_100():
+    from retire import air
+    d = pd.date_range("2024-01-01", periods=40)
+    prof = pd.DataFrame({"date": d, "aqi": [150.0] * 30 + [60.0] * 10,
+                         "pollutant": ["PM10"] * 20 + ["PM10, PM2.5"] * 5 + [None] * 5 + ["O3"] * 10})
+    out = air.drivers(prof)
+    assert out["drivers_days"] == 25 and out["drivers_pm10"] == 1.0 and out["drivers_pm25"] == 0.2
+    assert out["drivers_o3"] == 0.0 and out["drivers_months"] == [1]
+    few = air.drivers(prof.head(10))
+    assert few == {"drivers_days": 10}

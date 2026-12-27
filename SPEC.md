@@ -118,6 +118,8 @@ A pillar is **live** once at least **90%** of towns have it (`LIVE_PILLAR_SHARE 
 - **Never backwards:** a build whose newest reading is older than the published one fails validation (`build --force` overrides).
 - **Alert:** `collect-data` opens one issue when the newest reading is over 30 days old, and closes it when fresh data arrives.
 
+- **Breathing (shown, not scored):** over the 3-year profile, days with AQI above 100 (CPCB "Moderate": discomfort for people with asthma, lung or heart disease) and the share whose named main pollutant was PM10, PM2.5 or ozone, plus the months they cluster in. Bulletin days only (station days carry no pollutant). Under 20 such days: no shares. Pollen: no Indian source; the page says so.
+
 ### 4.2 Safety rules
 - **Assigning a district:** town → district by point-in-polygon (TopoJSON, STRtree).
 - **Rates:** per lakh people, averaged over 2023–2024, using Census 2011 population.
@@ -318,6 +320,7 @@ No official town-level cost data exists for most of the 281 towns. Build a label
 ---
 
 ## 10. Change log
+- **2026-12-27:** "Breathing and allergies" section on town pages (main pollutant on poor-air days; pollen gap stated).
 - **2026-12-19 (safety):** crimes and population now cover the same area. Before, a district split after 2011 had its smaller area's crimes divided by the undivided population, which understated its rate, and the 15 towns in newly formed districts had no rate. All 281 towns now have one.
 - **2026-12-19 (air and site fixes, issues #1–#4):**
   - Air extended from 2026-10-25 to 2026-11-30 with station AQI; match gate, no-backwards check and stale-air alert.

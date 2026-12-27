@@ -86,6 +86,9 @@ AIR_ALERT_DAYS = 30            # collect-data opens a GitHub issue when the newe
 AIR_MATCH_TOLERANCE = 2        # AQI points
 AIR_MATCH_SHARE = 0.95         # share of overlapping days within the tolerance
 AIR_MATCH_MIN_DAYS = 30        # overlapping days needed in the archive's last 12 months
+# Breathing section: what drives the days at "Moderate" or worse, over the 3-year profile. Shown, not scored.
+AIR_SENSITIVE_THRESHOLD = 100  # CPCB: from 101, breathing discomfort for people with lung disease, asthma or heart disease
+AIR_DRIVER_MIN_DAYS = 20       # fewer such days than this: say so instead of showing shares
 AIR_BAD_THRESHOLD = 200        # AQI > 200 = "Poor" or worse on the CPCB scale
 
 # --- Pillar indicators ---------------------------------------------------------
