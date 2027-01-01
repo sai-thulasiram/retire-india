@@ -1,6 +1,6 @@
 {
-"as_of": "2026-12-08",
-"hospitals_in_india": 56644,
+"as_of": "2027-01-01",
+"hospitals_in_india": 56719,
 "towns": {
 "agartala": {
 "hospitals_15km": 14,
@@ -324,7 +324,7 @@
 },
 "amaravati": {
 "hospitals_15km": 301,
-"hospitals_30km": 614,
+"hospitals_30km": 615,
 "hospital_nearest_km": 7.3,
 "emergency_15km": 5,
 "nearby": [
@@ -363,8 +363,8 @@
 ]
 },
 "ambala": {
-"hospitals_15km": 76,
-"hospitals_30km": 140,
+"hospitals_15km": 77,
+"hospitals_30km": 141,
 "hospital_nearest_km": 0.4,
 "emergency_15km": 0,
 "nearby": [
@@ -443,8 +443,8 @@
 ]
 },
 "amravati": {
-"hospitals_15km": 159,
-"hospitals_30km": 168,
+"hospitals_15km": 161,
+"hospitals_30km": 170,
 "hospital_nearest_km": 0.3,
 "emergency_15km": 3,
 "nearby": [
@@ -1044,7 +1044,7 @@
 },
 "bahadurgarh": {
 "hospitals_15km": 120,
-"hospitals_30km": 589,
+"hospitals_30km": 590,
 "hospital_nearest_km": 0.4,
 "emergency_15km": 3,
 "nearby": [
@@ -1363,8 +1363,8 @@
 ]
 },
 "barrackpore": {
-"hospitals_15km": 87,
-"hospitals_30km": 393,
+"hospitals_15km": 88,
+"hospitals_30km": 395,
 "hospital_nearest_km": 0.5,
 "emergency_15km": 1,
 "nearby": [
@@ -1523,8 +1523,8 @@
 ]
 },
 "bengaluru": {
-"hospitals_15km": 1105,
-"hospitals_30km": 1243,
+"hospitals_15km": 1107,
+"hospitals_30km": 1245,
 "hospital_nearest_km": 0.4,
 "emergency_15km": 105,
 "nearby": [
@@ -1804,7 +1804,7 @@
 },
 "bhiwadi": {
 "hospitals_15km": 44,
-"hospitals_30km": 145,
+"hospitals_30km": 146,
 "hospital_nearest_km": 1.5,
 "emergency_15km": 0,
 "nearby": [
@@ -1844,7 +1844,7 @@
 },
 "bhiwandi": {
 "hospitals_15km": 283,
-"hospitals_30km": 1166,
+"hospitals_30km": 1167,
 "hospital_nearest_km": 0.4,
 "emergency_15km": 15,
 "nearby": [
@@ -2564,7 +2564,7 @@
 },
 "chengalpattu": {
 "hospitals_15km": 45,
-"hospitals_30km": 141,
+"hospitals_30km": 142,
 "hospital_nearest_km": 0.4,
 "emergency_15km": 1,
 "nearby": [
@@ -2603,10 +2603,10 @@
 ]
 },
 "chennai": {
-"hospitals_15km": 626,
-"hospitals_30km": 915,
+"hospitals_15km": 628,
+"hospitals_30km": 928,
 "hospital_nearest_km": 0.5,
-"emergency_15km": 29,
+"emergency_15km": 30,
 "nearby": [
 {
 "name": "The Arya Vysya Meternity Home and Child Welfare Centre",
@@ -3204,7 +3204,7 @@
 },
 "delhi": {
 "hospitals_15km": 565,
-"hospitals_30km": 1040,
+"hospitals_30km": 1041,
 "hospital_nearest_km": 0.5,
 "emergency_15km": 25,
 "nearby": [
@@ -3443,10 +3443,10 @@
 ]
 },
 "dhule": {
-"hospitals_15km": 75,
-"hospitals_30km": 79,
+"hospitals_15km": 76,
+"hospitals_30km": 80,
 "hospital_nearest_km": 0.2,
-"emergency_15km": 0,
+"emergency_15km": 1,
 "nearby": [
 {
 "name": "Sanskar Homeopathic Clinic",
@@ -3473,11 +3473,11 @@
 "km": 1.0
 },
 {
-"name": "Shradha Multi Speciality Hospital",
+"name": "MERCY Hospital",
 "km": 1.1
 },
 {
-"name": "Sudha Multispeciality Hospital and Critical Care Centre",
+"name": "Shradha Multi Speciality Hospital",
 "km": 1.1
 }
 ]
@@ -3684,7 +3684,7 @@
 },
 "faridabad": {
 "hospitals_15km": 159,
-"hospitals_30km": 704,
+"hospitals_30km": 706,
 "hospital_nearest_km": 0.2,
 "emergency_15km": 3,
 "nearby": [
@@ -4123,10 +4123,10 @@
 ]
 },
 "gurugram": {
-"hospitals_15km": 172,
-"hospitals_30km": 769,
+"hospitals_15km": 174,
+"hospitals_30km": 771,
 "hospital_nearest_km": 0.2,
-"emergency_15km": 9,
+"emergency_15km": 10,
 "nearby": [
 {
 "name": "Sharma Hospital, Gurgaon",
@@ -4524,7 +4524,7 @@
 },
 "hosur": {
 "hospitals_15km": 36,
-"hospitals_30km": 224,
+"hospitals_30km": 223,
 "hospital_nearest_km": 0.3,
 "emergency_15km": 0,
 "nearby": [
@@ -4563,10 +4563,10 @@
 ]
 },
 "howrah": {
-"hospitals_15km": 325,
-"hospitals_30km": 427,
+"hospitals_15km": 326,
+"hospitals_30km": 430,
 "hospital_nearest_km": 0.5,
-"emergency_15km": 31,
+"emergency_15km": 32,
 "nearby": [
 {
 "name": "Dristi Eye Foundation",
@@ -4643,10 +4643,10 @@
 ]
 },
 "hyderabad": {
-"hospitals_15km": 950,
-"hospitals_30km": 1119,
+"hospitals_15km": 956,
+"hospitals_30km": 1126,
 "hospital_nearest_km": 0.0,
-"emergency_15km": 47,
+"emergency_15km": 48,
 "nearby": [
 {
 "name": "D.K.GOVT. HOMOEO HOSPITAL",
@@ -4806,7 +4806,7 @@
 "hospitals_15km": 427,
 "hospitals_30km": 493,
 "hospital_nearest_km": 0.3,
-"emergency_15km": 13,
+"emergency_15km": 15,
 "nearby": [
 {
 "name": "Railway Hospital",
@@ -5203,8 +5203,8 @@
 ]
 },
 "jodhpur": {
-"hospitals_15km": 96,
-"hospitals_30km": 99,
+"hospitals_15km": 97,
+"hospitals_30km": 100,
 "hospital_nearest_km": 0.3,
 "emergency_15km": 4,
 "nearby": [
@@ -5243,8 +5243,8 @@
 ]
 },
 "kadapa": {
-"hospitals_15km": 113,
-"hospitals_30km": 122,
+"hospitals_15km": 112,
+"hospitals_30km": 121,
 "hospital_nearest_km": 0.3,
 "emergency_15km": 0,
 "nearby": [
@@ -5443,8 +5443,8 @@
 ]
 },
 "kannur": {
-"hospitals_15km": 113,
-"hospitals_30km": 272,
+"hospitals_15km": 112,
+"hospitals_30km": 271,
 "hospital_nearest_km": 0.4,
 "emergency_15km": 0,
 "nearby": [
@@ -5465,10 +5465,6 @@
 "km": 0.8
 },
 {
-"name": "Vasan Eye Care Hospital, Kannur",
-"km": 0.9
-},
-{
 "name": "Ashirvad Hospital",
 "km": 1.4
 },
@@ -5479,6 +5475,10 @@
 {
 "name": "Kannur District Hospital",
 "km": 1.6
+},
+{
+"name": "Raslock Hospital",
+"km": 1.8
 }
 ]
 },
@@ -5644,7 +5644,7 @@
 },
 "karwar": {
 "hospitals_15km": 6,
-"hospitals_30km": 14,
+"hospitals_30km": 15,
 "hospital_nearest_km": 0.4,
 "emergency_15km": 1,
 "nearby": [
@@ -6123,10 +6123,10 @@
 ]
 },
 "kolkata": {
-"hospitals_15km": 332,
-"hospitals_30km": 427,
+"hospitals_15km": 333,
+"hospitals_30km": 430,
 "hospital_nearest_km": 0.1,
-"emergency_15km": 33,
+"emergency_15km": 34,
 "nearby": [
 {
 "name": "GD Hospital and Diabetes Institute",
@@ -6163,8 +6163,8 @@
 ]
 },
 "kollam": {
-"hospitals_15km": 193,
-"hospitals_30km": 413,
+"hospitals_15km": 194,
+"hospitals_30km": 415,
 "hospital_nearest_km": 0.3,
 "emergency_15km": 3,
 "nearby": [
@@ -6324,7 +6324,7 @@
 },
 "kozhikode": {
 "hospitals_15km": 213,
-"hospitals_30km": 452,
+"hospitals_30km": 451,
 "hospital_nearest_km": 0.2,
 "emergency_15km": 7,
 "nearby": [
@@ -6643,10 +6643,10 @@
 ]
 },
 "mahad": {
-"hospitals_15km": 18,
-"hospitals_30km": 32,
+"hospitals_15km": 20,
+"hospitals_30km": 34,
 "hospital_nearest_km": 0.1,
-"emergency_15km": 0,
+"emergency_15km": 1,
 "nearby": [
 {
 "name": "Sukale Nursing Home",
@@ -6823,10 +6823,10 @@
 ]
 },
 "manesar": {
-"hospitals_15km": 82,
-"hospitals_30km": 295,
+"hospitals_15km": 83,
+"hospitals_30km": 297,
 "hospital_nearest_km": 0.4,
-"emergency_15km": 3,
+"emergency_15km": 4,
 "nearby": [
 {
 "name": "Prakash Hospital",
@@ -6984,7 +6984,7 @@
 },
 "mira-bhayandar": {
 "hospitals_15km": 400,
-"hospitals_30km": 1304,
+"hospitals_30km": 1305,
 "hospital_nearest_km": 0.2,
 "emergency_15km": 19,
 "nearby": [
@@ -7103,10 +7103,10 @@
 ]
 },
 "mumbai": {
-"hospitals_15km": 878,
-"hospitals_30km": 1481,
+"hospitals_15km": 879,
+"hospitals_30km": 1482,
 "hospital_nearest_km": 0.3,
-"emergency_15km": 46,
+"emergency_15km": 47,
 "nearby": [
 {
 "name": "Kurla Nursing Room",
@@ -7664,7 +7664,7 @@
 },
 "navi-mumbai": {
 "hospitals_15km": 412,
-"hospitals_30km": 1585,
+"hospitals_30km": 1586,
 "hospital_nearest_km": 0.4,
 "emergency_15km": 15,
 "nearby": [
@@ -7784,7 +7784,7 @@
 },
 "noida": {
 "hospitals_15km": 425,
-"hospitals_30km": 979,
+"hospitals_30km": 980,
 "hospital_nearest_km": 0.3,
 "emergency_15km": 24,
 "nearby": [
@@ -8223,10 +8223,10 @@
 ]
 },
 "pimpri-chinchwad": {
-"hospitals_15km": 531,
-"hospitals_30km": 862,
+"hospitals_15km": 534,
+"hospitals_30km": 866,
 "hospital_nearest_km": 0.0,
-"emergency_15km": 45,
+"emergency_15km": 47,
 "nearby": [
 {
 "name": "Pimpri Chinchwad (Pcip) Institute Of Paediatrics",
@@ -8463,10 +8463,10 @@
 ]
 },
 "pune": {
-"hospitals_15km": 708,
-"hospitals_30km": 860,
+"hospitals_15km": 711,
+"hospitals_30km": 864,
 "hospital_nearest_km": 0.2,
-"emergency_15km": 48,
+"emergency_15km": 49,
 "nearby": [
 {
 "name": "Surya Sahyadri Hospital",
@@ -9421,11 +9421,11 @@
 "km": 0.2
 },
 {
-"name": "Dr. S L meena hospital",
+"name": "Doctor S.L. Meena hospital",
 "km": 0.9
 },
 {
-"name": "acharya memorial hospital",
+"name": "Acharya Memorial Hospital",
 "km": 1.3
 },
 {
@@ -9445,7 +9445,7 @@
 "km": 1.7
 },
 {
-"name": "balaji hospital",
+"name": "Balaji Hospital",
 "km": 1.7
 }
 ]
@@ -10091,8 +10091,8 @@
 ]
 },
 "thane": {
-"hospitals_15km": 804,
-"hospitals_30km": 1647,
+"hospitals_15km": 805,
+"hospitals_30km": 1648,
 "hospital_nearest_km": 0.1,
 "emergency_15km": 38,
 "nearby": [
@@ -10171,8 +10171,8 @@
 ]
 },
 "thiruvananthapuram": {
-"hospitals_15km": 291,
-"hospitals_30km": 462,
+"hospitals_15km": 292,
+"hospitals_30km": 463,
 "hospital_nearest_km": 0.3,
 "emergency_15km": 18,
 "nearby": [
@@ -10252,7 +10252,7 @@
 },
 "thrissur": {
 "hospitals_15km": 341,
-"hospitals_30km": 608,
+"hospitals_30km": 611,
 "hospital_nearest_km": 0.5,
 "emergency_15km": 15,
 "nearby": [
@@ -10731,10 +10731,10 @@
 ]
 },
 "vadodara": {
-"hospitals_15km": 386,
-"hospitals_30km": 423,
+"hospitals_15km": 387,
+"hospitals_30km": 424,
 "hospital_nearest_km": 0.2,
-"emergency_15km": 7,
+"emergency_15km": 8,
 "nearby": [
 {
 "name": "BM Parikh Foundation Trust",
@@ -10931,10 +10931,10 @@
 ]
 },
 "vijayawada": {
-"hospitals_15km": 406,
-"hospitals_30km": 460,
+"hospitals_15km": 407,
+"hospitals_30km": 461,
 "hospital_nearest_km": 0.1,
-"emergency_15km": 20,
+"emergency_15km": 21,
 "nearby": [
 {
 "name": "Noble Hospitals",
@@ -11051,8 +11051,8 @@
 ]
 },
 "visakhapatnam": {
-"hospitals_15km": 242,
-"hospitals_30km": 326,
+"hospitals_15km": 245,
+"hospitals_30km": 330,
 "hospital_nearest_km": 0.4,
 "emergency_15km": 12,
 "nearby": [
